@@ -1057,10 +1057,16 @@ NARRATIVE_AMBIGUITY = MAX
     </svg>
   </button>
   <div class="music-info">
-    <span class="music-title">Dies irae</span>
-    <span class="music-sub"><span id="musicTime">0:00</span> / <span id="musicDuration">--:--</span> &middot; Mozart, Requiem K. 626</span>
+    <span class="music-title" id="musicTitleText">Dies irae</span>
+    <span class="music-sub"><span id="musicTime">0:00</span> / <span id="musicDuration">--:--</span> &middot; <span id="musicCredit">Mozart, Requiem K. 626</span></span>
   </div>
   <input id="musicSeek" class="music-seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek museum audio">
+  <button id="musicNext" class="music-button" type="button" aria-label="Next track" title="Next track">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 5l8 7-8 7V5Z"/>
+      <path d="M15 5l8 7-8 7V5Z"/>
+    </svg>
+  </button>
   <button id="musicMute" class="music-button" type="button" aria-label="Mute museum audio" aria-pressed="false" title="Mute">
     <svg class="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/>
@@ -1074,7 +1080,7 @@ NARRATIVE_AMBIGUITY = MAX
     </svg>
   </button>
 </div>
-<audio id="museumAudio" src="assets/audio/dies-irae.mp3" preload="auto" loop playsinline></audio>
+<audio id="museumAudio" src="assets/audio/dies-irae.mp3" preload="auto" playsinline></audio>
 
 <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
   <div class="lightbox-bar">
