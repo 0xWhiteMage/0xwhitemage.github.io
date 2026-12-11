@@ -43,7 +43,7 @@
     audio.muted = !audio.muted;
   });
 
-  audio.addEventListener('play', function () { setPlaying(true); });
+  audio.addEventListener('play', function () { setPlaying(true); removeGestureListeners(); });
   audio.addEventListener('pause', function () { setPlaying(false); });
   audio.addEventListener('ended', function () { setPlaying(false); });
 
@@ -68,7 +68,40 @@
     time.textContent = formatTime(audio.currentTime);
   });
 
+  var gestureEvents = ['pointerdown', 'keydown', 'touchstart'];
+  var gestureHandler = null;
+
+  function removeGestureListeners() {
+    if (!gestureHandler) return;
+    gestureEvents.forEach(function (eventName) {
+      document.removeEventListener(eventName, gestureHandler, true);
+    });
+    gestureHandler = null;
+  }
+
+  function addGestureListeners() {
+    if (gestureHandler) return;
+    gestureHandler = function () { attemptAutoplay(); };
+    gestureEvents.forEach(function (eventName) {
+      document.addEventListener(eventName, gestureHandler, true);
+    });
+  }
+
+  function attemptAutoplay() {
+    if (!audio.paused) return;
+    try {
+      var result = audio.play();
+      if (result && typeof result.catch === 'function') {
+        result.catch(function () { addGestureListeners(); });
+      }
+    } catch (error) {
+      addGestureListeners();
+    }
+  }
+
+  audio.volume = 0.8;
   audio.muted = false;
   setPlaying(false);
   setMuted(false);
+  attemptAutoplay();
 })();
