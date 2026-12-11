@@ -15,10 +15,10 @@
   if (!player || !audio || !toggle || !next || !mute || !seek || !time || !duration || !titleText || !credit) return;
 
   var tracks = [
-    { file: 'dies-irae.mp3', title: 'Dies irae', credit: 'Mozart, Requiem K. 626' },
-    { file: 'danse-macabre.mp3', title: 'Danse macabre', credit: 'Saint-Saens, Op. 40' },
-    { file: 'in-the-hall-of-the-mountain-king.mp3', title: 'In the Hall of the Mountain King', credit: 'Grieg, Peer Gynt' },
-    { file: 'toccata-and-fugue.mp3', title: 'Toccata and Fugue in D minor', credit: 'Bach, BWV 565' }
+    { file: 'air-on-the-g-string.mp3', title: 'Air on the G String', credit: 'Bach, Suite No. 3 BWV 1068' },
+    { file: 'gymnopedie-no-3.mp3', title: 'Gymnopédie No. 3', credit: 'Satie, Gymnopédies' },
+    { file: 'la-terrasse.mp3', title: 'La Terrasse', credit: 'Debussy, Prelude II No. 7' },
+    { file: 'the-swan.mp3', title: 'The Swan', credit: 'Saint-Saens, Carnival of the Animals' }
   ];
   var trackIndex = 0;
   var playing = false;
