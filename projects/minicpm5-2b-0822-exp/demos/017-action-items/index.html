@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Action Items</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 2rem; text-align: center; }
+  header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { padding: 2rem; text-align: center; }
+  .hero h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+  .hero p { font-size: 0.95rem; color: #555; }
+  .input-area { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+  .input-area textarea, .input-area input { flex: 1; min-width: 300px; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+  .input-area textarea:focus, .input-area input:focus { outline: none; border-color: #4a90e2; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 500; transition: opacity 0.2s; }
+  .btn-primary { background: #4a90e2; color: white; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { background: #e9ecef; color: #333; }
+  .btn-secondary:hover { opacity: 0.9; }
+  .btn-success { background: #28a745; color: white; }
+  .btn-success:hover { opacity: 0.9; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .items-list { padding: 1.5rem; }
+  .item { background: white; padding: 1rem; margin-bottom: 0.75rem; border-radius: 8px; border-left: 4px solid #4a90e2; }
+  .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .item-title { font-weight: 600; }
+  .item-count { background: #4a90e2; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+  .item-owner { font-size: 0.85rem; color: #666; }
+  .item-due { font-size: 0.85rem; color: #666; }
+  .empty-state { text-align: center; padding: 3rem; color: #888; }
+  .empty-state p { font-size: 1.1rem; }
+  .copy-msg { text-align: center; padding: 1rem; color: #666; font-size: 0.9rem; }
+  .share-msg { text-align: center; padding: 1rem; color: #666; font-size: 0.9rem; }
+  @media (max-width: 600px) { .input-area { flex-direction: column; } }
+  @media (max-width: 600px) { .actions { flex-direction: column; } }
+  @media (max-width: 600px) { .btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .item { opacity: 0; transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Action Items</h1>
+  <p>Paste meeting notes to extract action items</p>
+</header>
+
+<div class="hero">
+  <h2>Enter your notes</h2>
+  <p>Paste meeting notes below to extract action items with owners and due dates.</p>
+</div>
+
+<div class="input-area">
+  <textarea id="notes" placeholder="Paste meeting notes here..."></textarea>
+  <input type="text" id="owner" placeholder="Owner">
+  <input type="text" id="due" placeholder="Due Date">
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="extractBtn">Extract Items</button>
+  <button class="btn btn-secondary" id="copyBtn">Copy</button>
+  <button class="btn btn-success" id="shareBtn">Share</button>
+</div>
+
+<div class="items-list" id="itemsList">
+  <div class="empty-state"><p>No action items yet.</p></div>
+</div>
+
+<div class="copy-msg" id="copyMsg"></div>
+<div class="share-msg" id="shareMsg"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const notes = document.getElementById('notes');
+  const owner = document.getElementById('owner');
+  const due = document.getElementById('due');
+  const extractBtn = document.getElementById('extractBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const itemsList = document.getElementById('itemsList');
+  const copyMsg = document.getElementById('copyMsg');
+  const shareMsg = document.getElementById('shareMsg');
+
+  function extractItems() {
+    const text = notes.value.trim();
+    if (!text) {
+      itemsList.innerHTML = '<div class="empty-state"><p>Paste notes to extract action items.</p></div>';
+      return;
+    }
+    const lines = text.split('\n');
+    const items = [];
+    let currentItem = null;
+    let currentOwner = '';
+    let currentDue = '';
+
+    lines.forEach(line => {
+      if (line.trim() === '') return;
+      if (currentItem) {
+        items.push(currentItem);
+        currentItem = null;
+      }
+      if (line.includes('-') || line.includes('•')) {
+        currentItem = { title: line.trim(), owner: currentOwner, due: currentDue };
+      } else if (currentItem) {
+        currentOwner = owner.value.trim();
+        currentDue = due.value.trim();
+      }
+    });
+
+    if (currentItem) items.push(currentItem);
+
+    itemsList.innerHTML = '';
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `
+        <div class="item-header">
+          <span class="item-title">${item.title}</span>
+          <span class="item-count">${item.owner || 'Unassigned'}</span>
+        </div>
+        <div class="item-owner">Owner: ${item.owner || 'Unassigned'}</div>
+        <div class="item-due">Due: ${item.due || 'Not specified'}</div>
+      `;
+      itemsList.appendChild(div);
+    });
+  }
+
+  function copyItems() {
+    const itemsList = document.getElementById('itemsList');
+    const text = itemsList.innerText;
+    if (!text) {
+      copyMsg.textContent = 'No items to copy.';
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      copyMsg.textContent = 'Copied to clipboard!';
+      setTimeout(() => copyMsg.textContent = '', 2000);
+    }).catch(() => {
+      copyMsg.textContent = 'Copy failed. Please select and copy manually.';
+    });
+  }
+
+  function shareItems() {
+    const itemsList = document.getElementById('itemsList');
+    const text = itemsList.innerText;
+    if (!text) {
+      shareMsg.textContent = 'No items to share.';
+      return;
+    }
+    shareMsg.textContent = 'Items ready to share.';
+  }
+
+  extractBtn.addEventListener('click', extractItems);
+  copyBtn.addEventListener('click', copyItems);
+  shareBtn.addEventListener('click', shareItems);
+});
+</script>
+</body>
+</html>

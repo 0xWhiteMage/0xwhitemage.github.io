@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Composer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { color: #666; font-size: 0.9rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 1.5rem 0; border-radius: 12px; }
+  .hero-text { text-align: center; color: #fff; max-width: 600px; }
+  .hero-text h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .hero-text p { font-size: 0.9rem; opacity: 0.9; }
+  .form { max-width: 600px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  .form h2 { font-size: 1.25rem; margin-bottom: 1.5rem; }
+  .form-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .form-group { flex: 1; }
+  label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; }
+  input, textarea, select { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  .tone-selector { display: flex; gap: 0.5rem; }
+  .tone-btn { flex: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; background: #fff; }
+  .tone-btn.active { background: #667eea; color: #fff; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #667eea; color: #fff; }
+  .btn-secondary { background: #fff; color: #667eea; border: 1px solid #667eea; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 1rem; padding: 0.75rem; border-radius: 6px; font-size: 0.9rem; }
+  .status.success { background: #d4edda; color: #155724; }
+  .status.error { background: #f8d7da; color: #721c24; }
+  .copy-msg { margin-top: 1rem; padding: 0.75rem; background: #e9ecef; border-radius: 6px; font-size: 0.85rem; }
+  .copy-msg strong { color: #333; }
+  .footer { text-align: center; padding: 1rem; color: #666; font-size: 0.8rem; }
+  @media (max-width: 600px) { .form { padding: 1.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Email Composer</h1>
+  <p>Build, draft, and send mock emails</p>
+</header>
+<div class="hero">
+  <svg width="100" height="100" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3">
+    <circle cx="50" cy="50" r="40"/>
+    <path d="M50 15 L75 35 L75 55 L50 75 L25 55 L25 35 Z"/>
+  </svg>
+  <div class="hero-text">
+    <h2>Send Email</h2>
+    <p>Build your message in seconds</p>
+  </div>
+</div>
+
+<div class="form">
+  <h2>Draft Email</h2>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="subject">Subject</label>
+      <input type="text" id="subject" placeholder="Email subject">
+    </div>
+    <div class="form-group">
+      <label for="tone">Tone</label>
+      <div class="tone-selector">
+        <button class="tone-btn active" data-tone="professional">Professional</button>
+        <button class="tone-btn" data-tone="friendly">Friendly</button>
+        <button class="tone-btn" data-tone="casual">Casual</button>
+      </div>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="body">Body</label>
+      <textarea id="body" rows="6" placeholder="Write your email body here..."></textarea>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="sendBtn">Send Mock</button>
+    <button class="btn btn-secondary" id="copyBtn">Copy Draft</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="copy-msg" id="copyMsg"></div>
+</div>
+
+<footer>
+  <p>Email Composer v1.0 &bull; Mock send only</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const subjectInput = document.getElementById('subject');
+  const bodyInput = document.getElementById('body');
+  const sendBtn = document.getElementById('sendBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const statusEl = document.getElementById('status');
+  const copyMsg = document.getElementById('copyMsg');
+
+  const tones = ['professional', 'friendly', 'casual'];
+  let currentTone = 'professional';
+
+  document.querySelectorAll('.tone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTone = btn.dataset.tone;
+    });
+  });
+
+  sendBtn.addEventListener('click', () => {
+    const subject = subjectInput.value.trim();
+    const body = bodyInput.value.trim();
+    if (!subject || !body) {
+      statusEl.textContent = 'Please fill in subject and body';
+      statusEl.className = 'status error';
+      return;
+    }
+    statusEl.textContent = 'Sending mock email...';
+    statusEl.className = 'status success';
+    setTimeout(() => {
+      statusEl.textContent = 'Mock send complete';
+      statusEl.className = 'status success';
+      copyMsg.textContent = 'Draft copied to clipboard';
+    }, 1500);
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = `Subject: ${subjectInput.value}\n\n${bodyInput.value}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        copyMsg.textContent = 'Draft copied to clipboard';
+      }).catch(() => {
+        copyMsg.textContent = 'Copy failed, please select and copy manually';
+      });
+    } else {
+      copyMsg.textContent = 'Copy unavailable';
+    }
+  });
+});
+</script>
+</body>
+</html>

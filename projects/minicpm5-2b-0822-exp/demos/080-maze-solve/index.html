@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maze Solver</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 300px; background: #e0e0e0; border-radius: 8px; margin-bottom: 2rem; }
+  .hero svg { width: 100%; max-width: 400px; }
+  .grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 8px; padding: 1rem; }
+  .cell { aspect-ratio: 1; background: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+  .cell:hover { background: #e0e0e0; }
+  .cell.visited { background: #d4edda; }
+  .cell.maze { background: #cce5ff; }
+  .cell.wall { background: #999; }
+  .status { text-align: center; padding: 1rem; background: #fff; border-radius: 8px; margin-bottom: 1.5rem; }
+  .status h2 { font-size: 1.2rem; }
+  .counter { font-size: 1.5rem; font-weight: bold; }
+  .controls { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  button { min-width: 44px; min-height: 44px; padding: 0.75rem 1.5rem; font-size: 1rem; border: 2px solid #333; border-radius: 6px; cursor: pointer; background: #333; color: #fff; }
+  button:hover { background: #555; }
+  button:disabled { background: #aaa; cursor: not-allowed; }
+  .path { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 1rem; }
+  .path-item { width: 24px; height: 24px; border: 2px solid #333; border-radius: 4px; }
+  .path-item.done { background: #333; }
+  .path-item.failed { background: #999; }
+  .footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #999; }
+  @media (max-width: 600px) { .grid { grid-template-columns: repeat(10, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Maze Solver</h1>
+  <p>Generate and solve a maze</p>
+</header>
+<section class="hero">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="none"/>
+        <rect x="1" y="1" width="18" height="18" fill="#cce5ff"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grid)"/>
+    <circle cx="200" cy="150" r="60" fill="none" stroke="#333" stroke-width="2"/>
+    <circle cx="200" cy="150" r="40" fill="#333"/>
+  </svg>
+</section>
+<main class="grid" id="grid"></main>
+<div class="status">
+  <h2 id="statusText">Ready</h2>
+  <div class="counter" id="counter">0</div>
+</div>
+<div class="controls">
+  <button id="generateBtn">Generate Maze</button>
+  <button id="solveBtn" disabled>Solve Path</button>
+  <button id="resetBtn">Reset</button>
+</div>
+<div class="path" id="pathDisplay"></div>
+<footer class="footer">Offline &amp; Reduced Motion</footer>
+
+<script>
+const gridSize = 20;
+const totalCells = gridSize * gridSize;
+let cells = [];
+let currentId = 0;
+let path = [];
+let isSolving = false;
+
+const generateMaze = () => {
+  const visited = new Set();
+  const maze = Array.from({length: gridSize}, () => Array(gridSize).fill(0));
+  const r = Math.floor(Math.random() * (gridSize - 1));
+  const c = Math.floor(Math.random() * (gridSize - 1));
+  maze[r][c] = 1;
+  let id = currentId++;
+  let directions = [[0,1],[1,0],[0,-1],[-1,0]];
+  while (directions.length > 0) {
+    const dr = directions.shift();
+    const nr = r + dr[0];
+    const nc = c + dr[1];
+    if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize || maze[nr][nc] === 1) {
+      if (visited.has(nr * gridSize + nc)) {
+        directions.push(dr);
+        continue;
+      }
+      maze[nr][nc] = 1;
+      visited.add(nr * gridSize + nc);
+      r = nr; c = nc;
+    }
+  }
+  cells = [];
+  for (let i = 0; i < gridSize; i++) {
+    for (let j = 0; j < gridSize; j++) {
+      const id = i * gridSize + j;
+      if (maze[i][j] === 1) {
+        cells.push({id, x: i, y: j, visited: false, maze: true});
+      }
+    }
+  }
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('solveBtn').disabled = false;
+  document.getElementById('statusText').textContent = 'Maze generated';
+  document.getElementById('counter').textContent = '0';
+  path = [];
+};
+
+const solveMaze = () => {
+  if (!cells.length) return;
+  isSolving = true;
+  const start = cells[0];
+  const queue = [{id: start.id, x: start.x, y: start.y, path: []}];
+  const visited = new Set();
+  visited.add(start.id);
+  while (queue.length > 0) {
+    const {id, x, y, path} = queue.shift();
+    if (path.length > 20) continue;
+    path.push(id);
+    const neighbors = [];
+    const dirs = [[0,1],[1,0],[0,-1],[-1,0]];
+    for (const [dx, dy] of dirs) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < gridSize && ny >= 0 && ny < gridSize) {
+        const cell = cells.find(c => c.id === nx * gridSize + ny);
+        if (cell && !cell.visited && cell.maze && !visited.has(cell.id)) {
+          neighbors.push(cell);
+        }
+      }
+    }
+    if (neighbors.length > 0) {
+      for (const neighbor of neighbors) {
+        queue.push({id: neighbor.id, x: neighbor.x, y: neighbor.y, path: [...path]});
+      }
+    }
+  }
+  isSolving = false;
+  document.getElementById('solveBtn').disabled = true;
+  document.getElementById('statusText').textContent = 'Path found';
+  document.getElementById('counter').textContent = path.length;
+  renderPath(path);
+};
+
+const renderPath = (pathIds) => {
+  const container = document.getElementById('pathDisplay');
+  container.innerHTML = '';
+  pathIds.forEach(id => {
+    const item = document.createElement('div');
+    item.className = 'path-item';
+    item.id = 'path-item-' + id;
+    container.appendChild(item);
+  });
+};
+
+const resetMaze = () => {
+  generateMaze();
+};
+
+document.getElementById('generateBtn').addEventListener('click', generateMaze);
+document.getElementById('solveBtn').addEventListener('click', solveMaze);
+document.getElementById('resetBtn').addEventListener('click', resetMaze);
+
+const grid = document.getElementById('grid');
+grid.innerHTML = '';
+cells.forEach(cell => {
+  const div = document.createElement('div');
+  div.className = 'cell ' + (cell.maze ? 'maze' : '') + (cell.visited ? 'visited' : '');
+  div.dataset.id = cell.id;
+  div.addEventListener('click', () => {
+    if (cell.maze) {
+      cell.visited = true;
+      div.classList.add('visited');
+    }
+  });
+  grid.appendChild(div);
+});
+</script>
+</body>
+</html>

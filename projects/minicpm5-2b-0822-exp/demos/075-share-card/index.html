@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Share Card</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 2rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .hero svg path { fill: none; stroke: #4f46e5; stroke-width: 3; }
+  .hero svg circle { fill: #4f46e5; }
+  .card-container { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 400px; width: 100%; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .card-title { font-size: 1.25rem; font-weight: 600; }
+  .card-actions { display: flex; gap: 0.5rem; }
+  .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; }
+  .btn-primary { background: #4f46e5; color: #fff; }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { background: #e5e7eb; color: #333; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-copy { background: #f0fdf4; color: #16a34a; }
+  .btn-copy:hover { background: #bbf7d0; }
+  .card-body { display: flex; flex-direction: column; gap: 1rem; }
+  .card-input { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .card-input input { flex: 1; min-width: 120px; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; }
+  .card-input textarea { flex: 1; min-width: 200px; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.9rem; resize: vertical; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #e5e7eb; }
+  .status { font-size: 0.85rem; color: #666; }
+  .status.success { color: #16a34a; }
+  .status.error { color: #dc2626; }
+  .share-preview { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; text-align: center; font-size: 0.9rem; }
+  .share-preview svg { width: 100%; height: 40px; margin: 0.5rem auto; }
+  .share-preview a { color: #4f46e5; text-decoration: none; }
+  .share-preview a:hover { text-decoration: underline; }
+  .copy-toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #16a34a; color: #fff; padding: 0.8rem 1.5rem; border-radius: 8px; font-size: 0.9rem; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .copy-toast.show { opacity: 1; }
+  @media (max-width: 600px) { .card-container { padding: 1rem; } .card-input input, .card-input textarea { min-width: 100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Share Card</h1>
+  <p>Excel share card generator</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm0-4h-2v-4h2v4zm-6 -4H7v-2h10v2zm6 0h-2v-2h2v2z"/>
+  </svg>
+  <svg viewBox="0 0 24 24">
+    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+  </svg>
+</div>
+
+<div class="card-container">
+  <div class="card-header">
+    <h2 class="card-title">New Share Card</h2>
+    <div class="card-actions">
+      <button class="btn btn-secondary" onclick="copyToast('Card created')">Copy</button>
+      <button class="btn btn-secondary" onclick="resetCard()">Reset</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="card-input">
+      <input type="text" id="cardName" placeholder="Card Title">
+      <textarea id="cardDesc" placeholder="Description"></textarea>
+    </div>
+    <div class="card-input">
+      <input type="text" id="cardUrl" placeholder="Share URL">
+      <input type="text" id="cardTag" placeholder="Tag">
+    </div>
+    <div class="card-footer">
+      <div class="status" id="status">Ready</div>
+      <div class="share-preview">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <a href="#" onclick="showSharePreview()">View Preview</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="copy-toast" id="copyToast"></div>
+
+<script>
+function showSharePreview() {
+  const name = document.getElementById('cardName').value || 'Untitled';
+  const desc = document.getElementById('cardDesc').value || '';
+  const url = document.getElementById('cardUrl').value || '';
+  const tag = document.getElementById('cardTag').value || '';
+  const preview = document.createElement('div');
+  preview.className = 'share-preview';
+  preview.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <div style="margin-top:0.5rem;">
+          <strong>${name}</strong><br>
+          ${desc}<br>
+          <small>${url}</small><br>
+          <small>${tag}</small>
+        </div>`;
+  document.body.appendChild(preview);
+  setTimeout(() => document.body.removeChild(preview), 3000);
+}
+
+function copyToast(message) {
+  const toast = document.getElementById('copyToast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function resetCard() {
+  document.getElementById('cardName').value = '';
+  document.getElementById('cardDesc').value = '';
+  document.getElementById('cardUrl').value = '';
+  document.getElementById('cardTag').value = '';
+  document.getElementById('status').textContent = 'Ready';
+}
+</script>
+</body>
+</html>

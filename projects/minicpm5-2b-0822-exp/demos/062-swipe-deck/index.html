@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Swipe Deck</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 8px; margin-bottom: 1rem; }
+  .hero-text { font-size: 1.2rem; opacity: 0.9; }
+  .deck { display: flex; gap: 0; overflow-x: auto; padding: 1rem; }
+  .card { flex: 1; min-width: 280px; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .card.swipe { cursor: grab; transition: transform 0.2s; }
+  .card.swipe:active { cursor: grabbing; }
+  .card.swipe.prev { transform: translateX(-100%); }
+  .card.swipe.next { transform: translateX(100%); }
+  .card.swipe.paused { cursor: not-allowed; }
+  .card h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+  .card p { line-height: 1.5; color: #555; }
+  .actions { display: flex; gap: 1rem; margin-top: 1rem; }
+  .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #2575fc; color: #fff; }
+  .btn-secondary { background: #6a11cb; color: #fff; }
+  .btn-reset { background: #ff6b6b; color: #fff; }
+  .status { margin-top: 1rem; font-size: 0.9rem; }
+  .status.success { color: #2ecc71; }
+  .status.error { color: #e74c3c; }
+  @media (prefers-reduced-motion: reduce) { .card.swipe { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Swipe Deck</h1>
+</header>
+<div class="hero">
+  <div class="hero-text">Swipe to navigate</div>
+</div>
+<div class="deck" id="deck">
+  <div class="card swipe prev" data-index="0">
+    <h2>Card 1</h2>
+    <p>Start here. Swipe left to go back.</p>
+  </div>
+  <div class="card swipe next" data-index="1">
+    <h2>Card 2</h2>
+    <p>Keep swiping. Auto-play is on.</p>
+  </div>
+  <div class="card swipe" data-index="2">
+    <h2>Card 3</h2>
+    <p>End of deck. Press reset to restart.</p>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn btn-primary" id="prevBtn">Previous</button>
+  <button class="btn btn-secondary" id="nextBtn">Next</button>
+  <button class="btn btn-reset" id="resetBtn">Reset</button>
+</div>
+<div class="status" id="status">Ready</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const deck = document.getElementById('deck');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const status = document.getElementById('status');
+  let current = 0;
+  let autoPlay = true;
+  let intervalId = null;
+
+  function goTo(index) {
+    current = index;
+    deck.style.transition = 'none';
+    deck.querySelectorAll('.card').forEach((card, i) => {
+      card.classList.remove('prev', 'next', 'paused');
+      if (i === index) card.classList.add('prev');
+      else if (i === index - 1) card.classList.add('next');
+      else card.classList.add('paused');
+    });
+    status.textContent = 'Swiped to ' + index + '/3';
+  }
+
+  function startAuto() {
+    if (intervalId) clearInterval(intervalId);
+    intervalId = setInterval(() => {
+      if (current < 2) goTo(current + 1);
+      else goTo(0);
+    }, 3000);
+  }
+
+  function stopAuto() {
+    if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  }
+
+  prevBtn.addEventListener('click', () => {
+    stopAuto();
+    goTo(current - 1 >= 0 ? current - 1 : 2);
+  });
+  nextBtn.addEventListener('click', () => {
+    stopAuto();
+    goTo(current + 1 >= 2 ? 0 : current + 1);
+  });
+  resetBtn.addEventListener('click', () => {
+    stopAuto();
+    current = 0;
+    deck.style.transition = 'transform 0.2s';
+    deck.querySelectorAll('.card').forEach((card, i) => {
+      card.classList.remove('prev', 'next', 'paused');
+      if (i === 0) card.classList.add('prev');
+    });
+    status.textContent = 'Reset to start';
+  });
+
+  startAuto();
+  status.textContent = 'Auto-play enabled';
+});
+</script>
+</body>
+</html>

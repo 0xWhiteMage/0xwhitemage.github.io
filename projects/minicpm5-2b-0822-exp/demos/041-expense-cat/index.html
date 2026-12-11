@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Expense Cat</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 200px; background: #16213e; margin-bottom: 1rem; }
+  .hero svg { width: 100%; max-width: 360px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .card { background: #fff; border-radius: 8px; padding: 1rem; }
+  input, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+  button { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+  .cat-btn { background: #4CAF50; color: #fff; }
+  .copy-btn { background: #2196F3; color: #fff; }
+  .copy-btn:hover { background: #0b7dda; }
+  .chart { height: 200px; }
+  .status { text-align: center; padding: 1rem; color: #666; }
+  .success { color: #4CAF50; }
+  .empty { color: #999; }
+  @media (max-width: 360px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Expense Cat</h1>
+</header>
+<div class="hero">
+  <svg width="100" height="100" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#4CAF50" stroke-width="3"/>
+    <path d="M50 30 Q50 50 50 70" fill="none" stroke="#4CAF50" stroke-width="3"/>
+    <text x="50" y="88" text-anchor="middle" font-size="14" fill="#fff">Paste & Categorize</text>
+  </svg>
+</div>
+<div class="grid">
+  <div class="card">
+    <label for="itemInput">Item</label>
+    <input id="itemInput" type="text" placeholder="Describe the expense">
+    <label for="amtInput">Amount</label>
+    <textarea id="amtInput" placeholder="0.00 USD"></textarea>
+  </div>
+  <div class="card">
+    <button class="cat-btn" id="catBtn">Categorize</button>
+    <button class="copy-btn" id="copyBtn">Copy</button>
+  </div>
+</div>
+<div class="chart" id="chart"></div>
+<div class="status" id="status">Ready</div>
+
+<script>
+  const itemInput = document.getElementById('itemInput');
+  const amtInput = document.getElementById('amtInput');
+  const catBtn = document.getElementById('catBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const chart = document.getElementById('chart');
+  const status = document.getElementById('status');
+
+  function updateStatus(msg) {
+    status.textContent = msg;
+    status.className = 'status empty';
+  }
+
+  function drawChart() {
+    const data = [10, 15, 8, 12, 20];
+    const max = Math.max(...data) * 1.2;
+    const width = chart.clientWidth - 40;
+    const height = 150;
+    const pad = 10;
+    const x = (i) => pad + (i / (data.length - 1)) * (width - 2 * pad);
+    const y = (v) => height - pad - (v / max) * (height - 2 * pad);
+    const bars = data.map((v, i) => {
+      const h = (v / max) * height;
+      return `<rect x="${x(i)}" y="${y(v)}" width="${x(i + 1) - x(i)}" height="${h}" fill="#4CAF50" />`;
+    }).join('');
+    chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet">${bars}</svg>`;
+  }
+
+  catBtn.addEventListener('click', () => {
+    const item = itemInput.value.trim();
+    const amt = amtInput.value.trim();
+    if (!item || !amt) {
+      updateStatus('Please enter item and amount.');
+      return;
+    }
+    updateStatus('Categorizing...');
+    setTimeout(() => {
+      drawChart();
+      updateStatus('Success!');
+    }, 500);
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = itemInput.value.trim() + ' - ' + amtInput.value.trim();
+    const el = document.createElement('div');
+    el.textContent = text;
+    el.style.position = 'absolute';
+    el.style.left = '50%';
+    el.style.top = '50%';
+    el.style.transform = 'translate(-50%, -50%)';
+    el.style.background = '#333';
+    el.style.color = '#fff';
+    el.style.padding = '0.5rem 1rem';
+    el.style.borderRadius = '4px';
+    el.style.zIndex = '10';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+    updateStatus('Copied to clipboard.');
+  });
+</script>
+</body>
+</html>

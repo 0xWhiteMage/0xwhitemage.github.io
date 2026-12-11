@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Field</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #0f0f1a; color: #e0e0e0; overflow-x: hidden; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; letter-spacing: 0.05em; }
+  header p { margin-top: 0.5rem; opacity: 0.7; font-size: 0.9rem; }
+  canvas { display: block; margin: 2rem auto; background: #0f0f1a; }
+  .controls { display: flex; justify-content: center; gap: 1rem; padding: 1rem; }
+  .control-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  button { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; background: #1a1a2e; color: #e0e0e0; transition: background 0.2s; }
+  button:hover { background: #2a2a4e; }
+  button:active { transform: scale(0.98); }
+  button.secondary { background: #1a1a2e; color: #e0e0e0; }
+  button.secondary:hover { background: #2a2a4e; }
+  .status { font-size: 0.85rem; opacity: 0.6; }
+  .palette { display: flex; gap: 0.5rem; justify-content: center; }
+  .palette-item { padding: 0.5rem; border-radius: 4px; cursor: pointer; }
+  .palette-item.active { background: #1a1a2e; color: #e0e0e0; }
+  @media (max-width: 600px) { header h1 { font-size: 1.2rem; } }
+  @media (prefers-reduced-motion: reduce) { canvas { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flow Field</h1>
+  <p>Excel-style particle flow simulation</p>
+</header>
+<canvas id="field" width="360" height="740"></canvas>
+<div class="controls">
+  <div class="control-group">
+    <button id="btn-start">Start</button>
+    <button id="btn-stop" disabled>Stop</button>
+  </div>
+  <div class="control-group">
+    <button id="btn-reset">Reset</button>
+    <button id="btn-copy" disabled>Copy</button>
+  </div>
+  <div class="control-group">
+    <div class="palette">
+      <div class="palette-item active" data-color="#1a1a2e">Dark</div>
+      <div class="palette-item" data-color="#2a2a4e">Mid</div>
+      <div class="palette-item" data-color="#4a4a6e">Light</div>
+    </div>
+  </div>
+</div>
+<div class="status" id="status">Ready</div>
+
+<script>
+const canvas = document.getElementById('field');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+let particles = [];
+let animationId = null;
+let isRunning = false;
+let currentColor = '#1a1a2e';
+
+function resize() {
+  canvas.width = W;
+  canvas.height = H;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function createParticle(x, y, speedX, speedY, color) {
+  const p = {
+    x: x,
+    y: y,
+    vx: speedX,
+    vy: speedY,
+    size: Math.random() * 2 + 1,
+    color: color,
+    life: 1,
+    decay: 0.02
+  };
+  particles.push(p);
+}
+
+function updateParticles() {
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.005;
+    p.vx *= 0.995;
+    p.life -= p.decay;
+    if (p.life <= 0) {
+      p.x += (p.vx * 10) * 10;
+      p.y += (p.vy * 10) * 10;
+      p.life = 1;
+    }
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = p.life;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+}
+
+function start() {
+  if (isRunning) return;
+  isRunning = true;
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-stop').disabled = false;
+  document.getElementById('btn-copy').disabled = true;
+  document.getElementById('status').textContent = 'Running';
+  animationId = setInterval(updateParticles, 16);
+  drawParticles();
+}
+
+function stop() {
+  isRunning = false;
+  clearInterval(animationId);
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('btn-copy').disabled = true;
+  document.getElementById('status').textContent = 'Paused';
+}
+
+function reset() {
+  particles = [];
+  isRunning = false;
+  clearInterval(animationId);
+  document.getElementById('btn-start').disabled = false;
+  document.getElementById('btn-stop').disabled = true;
+  document.getElementById('btn-copy').disabled = true;
+  document.getElementById('status').textContent = 'Ready';
+  drawParticles();
+}
+
+function setPalette(color) {
+  currentColor = color;
+  document.querySelectorAll('.palette-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.color === color);
+  });
+}
+
+function drawBackground() {
+  ctx.fillStyle = '#0f0f1a';
+  ctx.fillRect(0, 0, W, H);
+}
+
+function mainLoop() {
+  drawBackground();
+  updateParticles();
+  drawParticles();
+  requestAnimationFrame(mainLoop);
+}
+
+document.getElementById('btn-start').addEventListener('click', start);
+document.getElementById('btn-stop').addEventListener('click', stop);
+document.getElementById('btn-reset').addEventListener('click', reset);
+document.getElementById('btn-copy').addEventListener('click', () => {
+  const text = document.getElementById('status').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('btn-copy').disabled = true;
+    setTimeout(() => document.getElementById('btn-copy').disabled = false, 2000);
+  });
+});
+document.querySelectorAll('.palette-item').forEach(el => {
+  el.addEventListener('click', () => setPalette(el.dataset.color));
+});
+
+mainLoop();
+</script>
+</body>
+</html>

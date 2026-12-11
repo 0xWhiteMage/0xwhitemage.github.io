@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bottom Sheet Widget</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #fff; padding: 1rem; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 1.25rem; }
+  .hero { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+  .hero svg { width: 48px; height: 48px; }
+  .content { padding: 1rem; max-width: 600px; margin: 0 auto; }
+  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #ddd; padding: 1rem; }
+  .bottom-sheet.hidden { display: none; }
+  .bottom-sheet .close-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+  .bottom-sheet .close-btn:hover { background: #f0f0f0; }
+  .bottom-sheet .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; }
+  .btn-primary { background: #007bff; color: #fff; }
+  .btn-secondary { background: #6c757d; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 1rem; font-size: 0.875rem; }
+  .status.success { color: #28a745; }
+  .status.error { color: #dc3545; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bottom Sheet Widget</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#007bff" stroke-width="2"/><path d="M24 4v40M4 24h40" stroke="#007bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg viewBox="0 0 48 48"><path d="M24 4v40M4 24h40" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div class="content">
+  <p>Drag the sheet to resize and move. Use the close button to dismiss.</p>
+  <div class="bottom-sheet" id="sheet">
+    <div class="close-btn" id="closeBtn">✕</div>
+    <div class="actions">
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+      <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const sheet = document.getElementById('sheet');
+  const closeBtn = document.getElementById('closeBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const status = document.getElementById('status');
+
+  let isOpen = false;
+
+  function showSheet() {
+    isOpen = true;
+    sheet.classList.remove('hidden');
+    status.textContent = 'Sheet opened. Drag to resize.';
+    status.className = 'status success';
+  }
+
+  function hideSheet() {
+    isOpen = false;
+    sheet.classList.add('hidden');
+    status.textContent = '';
+    status.className = 'status';
+  }
+
+  closeBtn.addEventListener('click', hideSheet);
+  saveBtn.addEventListener('click', () => {
+    status.textContent = 'Saved!';
+    status.className = 'status success';
+  });
+  cancelBtn.addEventListener('click', hideSheet);
+
+  sheet.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const rect = sheet.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    sheet.style.width = `${x}px`;
+    sheet.style.height = `${y - rect.top}px`;
+  });
+
+  document.addEventListener('pointerup', () => {
+    if (isOpen) hideSheet();
+  });
+
+  status.addEventListener('click', hideSheet);
+});
+</script>
+</body>
+</html>

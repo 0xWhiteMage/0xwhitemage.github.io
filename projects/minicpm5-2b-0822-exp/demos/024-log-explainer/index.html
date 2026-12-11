@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log Explainer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; border-bottom: 1px solid #e0e0e0; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .hero svg text { fill: #fff; font-size: 14px; }
+  .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
+  .section { margin-bottom: 1.5rem; }
+  .section h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .log-input, .explain-input, .copy-btn { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; font-family: inherit; font-size: 1rem; }
+  .log-input { font-family: monospace; font-size: 0.9rem; }
+  .explain-input { font-family: inherit; }
+  .copy-btn { background: #4a90e2; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .copy-btn:hover { background: #3a7bc1; }
+  .copy-btn.copied { background: #28a745; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .actions button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .actions button:hover { opacity: 0.9; }
+  .actions .copy-btn { background: #4a90e2; }
+  .actions .copy-btn.copied { background: #28a745; }
+  .actions .clear-btn { background: #dc3545; color: #fff; }
+  .actions .clear-btn:hover { background: #c82333; }
+  .actions .copy-btn:hover { background: #3a7bc1; }
+  .actions .clear-btn:hover { background: #b02a37; }
+  .success { text-align: center; padding: 1rem; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px; margin-top: 1rem; }
+  .success p { color: #155724; }
+  .error { text-align: center; padding: 1rem; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; margin-top: 1rem; }
+  .error p { color: #721c24; }
+  .status { text-align: center; font-size: 0.9rem; margin-top: 0.5rem; }
+  .status.success { color: #155724; }
+  .status.error { color: #721c24; }
+  .icon { width: 32px; height: 32px; }
+  .icon svg { width: 100%; height: 100%; }
+  @media (max-width: 480px) { .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Log Explainer</h1>
+  <p>Paste an error log and get step-by-step explanations with fixes.</p>
+</header>
+<main class="container">
+  <div class="hero">
+    <svg class="icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <text x="12" y="17" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff">I</text>
+    </svg>
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10S22,18.48,22,12S15.52,2,12,2Z"/>
+      <path d="M12,2C7.59,2,5.41,4.59,5.41,7c0,2.21,1.79,4,4,4s4,-1.79,4,-4c0-2.21-1.79-4-4-4Z"/>
+    </svg>
+  </div>
+
+  <form class="section" id="logForm">
+    <div class="section">
+      <h2>Paste Error Log</h2>
+      <textarea class="log-input" id="logInput" placeholder="Paste your error log here..." rows="6"></textarea>
+    </div>
+
+    <div class="section">
+      <h2>Explain Steps &amp; Fix</h2>
+      <textarea class="explain-input" id="explainInput" placeholder="Add your explanation here..." rows="6"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="copy-btn" id="copyBtn">Copy Explanation</button>
+      <button type="button" class="clear-btn" id="clearBtn">Clear Log</button>
+    </div>
+  </form>
+
+  <div id="status" class="status"></div>
+
+  <div id="success" class="success" style="display:none;">
+    <p>Explanation copied successfully!</p>
+  </div>
+
+  <div id="error" class="error" style="display:none;">
+    <p>Error: Please paste the error log first.</p>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const logInput = document.getElementById('logInput');
+  const explainInput = document.getElementById('explainInput');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const status = document.getElementById('status');
+  const success = document.getElementById('success');
+  const error = document.getElementById('error');
+
+  function showStatus(msg, type) {
+    status.textContent = msg;
+    status.className = 'status ' + type;
+  }
+
+  function clearForm() {
+    logInput.value = '';
+    explainInput.value = '';
+    clearBtn.disabled = true;
+    clearBtn.textContent = 'Clear Log';
+    clearBtn.style.background = '#dc3545';
+    clearBtn.onclick = () => {
+      logInput.value = '';
+      explainInput.value = '';
+      clearBtn.disabled = false;
+      clearBtn.textContent = 'Clear Log';
+      clearBtn.style.background = '#dc3545';
+    };
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    const log = logInput.value.trim();
+    const explain = explainInput.value.trim();
+    if (!log) {
+      showStatus('Please paste an error log first.', 'error');
+      return;
+    }
+    if (!explain) {
+      showStatus('Please add an explanation.', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(explain);
+      copyBtn.classList.add('copied');
+      setTimeout(() => copyBtn.classList.remove('copied'), 2000);
+      showStatus('Explanation copied successfully!', 'success');
+      success.style.display = 'block';
+      error.style.display = 'none';
+    } catch (e) {
+      showStatus('Copy failed. Please try again.', 'error');
+    }
+  });
+
+  clearBtn.addEventListener('click', clearForm);
+
+  logInput.addEventListener('input', () => {
+    if (logInput.value.trim()) {
+      showStatus('Log ready.', 'success');
+    }
+  });
+});
+</script>
+</body>
+</html>

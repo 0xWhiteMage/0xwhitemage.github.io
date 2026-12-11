@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Racer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1.5rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .hero { background: #16213e; padding: 2rem; border-radius: 12px; margin-bottom: 1.5rem; }
+  .hero h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .hero p { font-size: 0.95rem; color: #aaa; }
+  .passage { background: #fff; border: 2px dashed #ccc; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .passage h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .passage p { font-size: 1.1rem; line-height: 1.6; }
+  .stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .stat { flex: 1; background: #fff; padding: 1rem; border-radius: 8px; text-align: center; }
+  .stat .label { font-size: 0.8rem; color: #888; }
+  .stat .value { font-size: 1.4rem; font-weight: bold; }
+  .race { background: #fff; border: 2px solid #ccc; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .race h3 { font-size: 1rem; margin-bottom: 1rem; }
+  .race .progress { height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; margin-bottom: 1rem; }
+  .race .bar { height: 100%; background: linear-gradient(90deg, #4CAF50, #81C784); width: 0%; transition: width 0.5s ease; }
+  .race .timer { font-size: 1.2rem; font-weight: bold; }
+  .actions { display: flex; gap: 1rem; justify-content: center; }
+  .btn { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; background: #4CAF50; color: #fff; transition: background 0.2s; }
+  .btn:hover { background: #45a049; }
+  .btn.secondary { background: #333; color: #fff; }
+  .btn.secondary:hover { background: #444; }
+  .empty { text-align: center; padding: 2rem; color: #888; }
+  .success { text-align: center; padding: 2rem; color: #4CAF50; }
+  .copy-btn { background: #333; color: #fff; }
+  .copy-btn:hover { background: #444; }
+  @media (max-width: 480px) { main { padding: 0 0.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .race .bar { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Typing Racer</h1>
+  <p>Excel typing speed test</p>
+</header>
+<main>
+  <div class="hero">
+    <h2>Start typing to beat the clock</h2>
+    <p>Type the passage below. Your speed determines your score.</p>
+  </div>
+  <div class="passage">
+    <h3>Typing Challenge</h3>
+    <p>Quickly type the following passage. Type as fast as you can, but don't rush. The goal is to maintain accuracy while increasing speed. Type the entire passage in one go, then we'll calculate your WPM. Remember to keep your eyes on the screen and your fingers on the keys. Practice makes perfect, so take your time and focus on each word. The more you type, the more comfortable you'll feel. Keep going even when it feels slow. Consistency is the key to improving your typing speed. Stay focused and keep typing.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="label">WPM</div><div class="value" id="wpm">0</div></div>
+    <div class="stat"><div class="label">Time</div><div class="value" id="time">0s</div></div>
+    <div class="stat"><div class="label">Accuracy</div><div class="value" id="accuracy">0%</div></div>
+  </div>
+  <div class="race">
+    <h3>Type Race</h3>
+    <div class="progress"><div class="bar" id="bar" style="width:0%"></div></div>
+    <div class="timer" id="timer">0.00s</div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="startBtn">Start Race</button>
+    <button class="btn secondary" id="resetBtn">Reset</button>
+    <button class="btn copy-btn" id="copyBtn">Copy Text</button>
+  </div>
+  <div class="empty" id="emptyState">Ready to start typing.</div>
+  <div class="success" id="successState">Race completed!</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const emptyState = document.getElementById('emptyState');
+  const successState = document.getElementById('successState');
+  const bar = document.getElementById('bar');
+  const timer = document.getElementById('timer');
+  const wpm = document.getElementById('wpm');
+  const time = document.getElementById('time');
+  const accuracy = document.getElementById('accuracy');
+  let isRunning = false;
+  let startTime = 0;
+  let typeTime = 0;
+  let totalChars = 0;
+  let correctChars = 0;
+  let timerInterval = null;
+
+  startBtn.addEventListener('click', () => {
+    if (isRunning) return;
+    isRunning = true;
+    startTime = Date.now();
+    typeTime = 0;
+    totalChars = 0;
+    correctChars = 0;
+    bar.style.width = '0%';
+    timer.textContent = '0.00s';
+    wpm.textContent = '0';
+    time.textContent = '0s';
+    accuracy.textContent = '0%';
+    emptyState.style.display = 'none';
+    successState.style.display = 'none';
+    startBtn.disabled = true;
+    startBtn.textContent = 'Running...';
+    timerInterval = setInterval(() => {
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+      timer.textContent = elapsed;
+      typeTime += elapsed;
+      if (typeTime >= 30) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start Race';
+        bar.style.width = '100%';
+        wpm.textContent = '0';
+        time.textContent = '30s';
+        accuracy.textContent = '0%';
+        successState.style.display = 'block';
+      }
+    }, 100);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    isRunning = false;
+    clearInterval(timerInterval);
+    startBtn.disabled = false;
+    startBtn.textContent = 'Start Race';
+    bar.style.width = '0%';
+    timer.textContent = '0.00s';
+    wpm.textContent = '0';
+    time.textContent = '0s';
+    accuracy.textContent = '0%';
+    emptyState.style.display = 'block';
+    successState.style.display = 'none';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const passage = document.querySelector('.passage p').textContent;
+    navigator.clipboard.writeText(passage).then(() => {
+      alert('Text copied to clipboard!');
+    }).catch(() => {
+      alert('Copy failed. Please try again.');
+    });
+  });
+
+  startBtn.addEventListener('click', () => {
+    if (isRunning) return;
+    isRunning = true;
+    startBtn.disabled = true;
+    startBtn.textContent = 'Running...';
+    clearInterval(timerInterval);
+    startTime = Date.now();
+    typeTime = 0;
+    totalChars = 0;
+    correctChars = 0;
+    bar.style.width = '0%';
+    timer.textContent = '0.00s';
+    wpm.textContent = '0';
+    time.textContent = '0s';
+    accuracy.textContent = '0%';
+    emptyState.style.display = 'none';
+    successState.style.display = 'none';
+  });
+});
+</script>
+</body>
+</html>

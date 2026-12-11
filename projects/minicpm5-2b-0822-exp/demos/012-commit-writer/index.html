@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Excel Commit Writer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: #16213e; margin-bottom: 1rem; }
+  .hero svg { width: 120px; height: 120px; }
+  .container { max-width: 360px; margin: 0 auto; padding: 1rem; }
+  .section { margin-bottom: 1rem; }
+  label { display: block; font-weight: bold; margin-bottom: 0.5rem; }
+  textarea { width: 100%; height: 80px; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 0.9rem; }
+  textarea:focus { outline: 2px solid #1a1a2e; }
+  .actions { display: flex; gap: 0.5rem; justify-content: center; }
+  button { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 4px; cursor: pointer; background: #1a1a2e; color: #fff; }
+  button:hover { background: #16213e; }
+  button.copy { background: #2d6a4f; }
+  button.copy:hover { background: #355e3f; }
+  .result { margin-top: 1rem; padding: 1rem; background: #e8f5e9; border-radius: 4px; }
+  .result h3 { color: #1a1a2e; }
+  .result p { margin-top: 0.5rem; font-size: 0.9rem; }
+  .result.success { background: #e8f5e9; }
+  .result.error { background: #ffebee; }
+  .copy-toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #1a1a2e; color: #fff; padding: 0.75rem; border-radius: 4px; font-size: 0.9rem; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Excel Commit Writer</h1>
+  <p>Build commit messages from diff summaries</p>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+    <path d="M2 17l10 5 10-5"/>
+  </svg>
+</div>
+<div class="container">
+  <div class="section">
+    <label for="message">Commit Message</label>
+    <textarea id="message" placeholder="Write your commit message here..."></textarea>
+  </div>
+  <div class="section">
+    <button id="writeBtn">Write</button>
+    <button id="copyBtn" class="copy">Copy</button>
+  </div>
+  <div class="section">
+    <button id="commitBtn">Commit</button>
+  </div>
+  <div class="result" id="result"></div>
+</div>
+<div class="copy-toast" id="toast"></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const writeBtn = document.getElementById('writeBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const commitBtn = document.getElementById('commitBtn');
+  const messageInput = document.getElementById('message');
+  const resultDiv = document.getElementById('result');
+  const toast = document.getElementById('toast');
+
+  writeBtn.addEventListener('click', () => {
+    const text = messageInput.value.trim();
+    if (!text) {
+      resultDiv.innerHTML = '<p class="error">Message cannot be empty.</p>';
+      return;
+    }
+    resultDiv.innerHTML = '<p class="success">Commit message written.</p>';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (!messageInput.value.trim()) {
+      resultDiv.innerHTML = '<p class="error">Nothing to copy.</p>';
+      return;
+    }
+    navigator.clipboard.writeText(messageInput.value).then(() => {
+      toast.textContent = 'Copied!';
+      toast.style.transition = 'opacity 0.3s';
+      toast.style.opacity = '1';
+      setTimeout(() => toast.style.opacity = '0', 2000);
+    }).catch(() => {
+      resultDiv.innerHTML = '<p class="error">Copy failed. Use Ctrl+C.</p>';
+    });
+  });
+
+  commitBtn.addEventListener('click', () => {
+    if (!messageInput.value.trim()) {
+      resultDiv.innerHTML = '<p class="error">Message cannot be empty.</p>';
+      return;
+    }
+    resultDiv.innerHTML = '<p class="success">Commit message ready for Excel export.</p>';
+  });
+});
+</script>
+</body>
+</html>

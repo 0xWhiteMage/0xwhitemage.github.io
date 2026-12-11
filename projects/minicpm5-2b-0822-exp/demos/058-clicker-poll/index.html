@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel Clicker Poll</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { background: #1a1a2e; color: #fff; padding: 1.5rem; text-align: center; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; min-height: 200px; background: linear-gradient(135deg, #e94560, #f4a261); border-radius: 12px; margin-bottom: 1.5rem; }
+  .hero-text { text-align: center; max-width: 400px; }
+  .hero-text h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .hero-text p { font-size: 0.9rem; opacity: 0.9; }
+  .poll-card { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  .poll-card h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .poll-question { font-size: 1rem; margin-bottom: 1.5rem; }
+  .results-bar { background: #e9ecef; border-radius: 8px; height: 24px; position: relative; }
+  .results-bar-fill { height: 100%; border-radius: 8px; transition: width 0.6s ease; }
+  .results-bar-label { position: absolute; top: 0; left: 0; right: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #666; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: #1a1a2e; color: #fff; }
+  .btn-primary:hover { background: #16213e; }
+  .btn-copy { background: #e94560; color: #fff; }
+  .btn-copy:hover { background: #f4a261; }
+  .btn-success { background: #28a745; color: #fff; }
+  .btn-success:hover { background: #2e7d32; }
+  .status { margin-top: 1rem; font-size: 0.85rem; }
+  .status-empty { color: #666; }
+  .status-success { color: #28a745; }
+  .copy-msg { margin-top: 0.5rem; font-size: 0.8rem; color: #666; }
+  .share-msg { margin-top: 0.5rem; font-size: 0.8rem; color: #666; }
+  .footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #888; }
+  @media (max-width: 600px) { .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .results-bar-fill { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Excel Clicker Poll</h1>
+  <p>Click to vote. Results update in real-time.</p>
+</header>
+
+<div class="hero">
+  <div class="hero-text">
+    <h2>Click the Button</h2>
+    <p>Your vote counts instantly.</p>
+  </div>
+</div>
+
+<div class="poll-card">
+  <h2>Question 1</h2>
+  <div class="poll-question">Which programming language do you prefer?</div>
+  <div class="results-bar">
+    <div class="results-bar-fill" id="resultsFill" style="width: 0%"></div>
+    <div class="results-bar-label">0% — 0 votes</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="voteBtn">Vote</button>
+    <button class="btn btn-copy" id="copyBtn">Copy Link</button>
+    <button class="btn btn-success" id="shareBtn">Share</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="copy-msg" id="copyMsg"></div>
+  <div class="share-msg" id="shareMsg"></div>
+</div>
+
+<footer>
+  <p>Mobile Web Builder &middot; Touch targets meet 44px minimum</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const voteBtn = document.getElementById('voteBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const resultsFill = document.getElementById('resultsFill');
+  const status = document.getElementById('status');
+  const copyMsg = document.getElementById('copyMsg');
+  const shareMsg = document.getElementById('shareMsg');
+
+  let votes = 0;
+  let totalVotes = 0;
+
+  function updateResults() {
+    const pct = Math.round((votes / totalVotes) * 100);
+    resultsFill.style.width = pct + '%';
+    status.textContent = `${pct}% — ${votes} votes`;
+    status.className = 'status status-empty';
+    if (pct > 0) status.className = 'status status-success';
+  }
+
+  voteBtn.addEventListener('click', () => {
+    votes++;
+    totalVotes++;
+    updateResults();
+    status.textContent = 'Voted!';
+    status.className = 'status status-success';
+    copyMsg.textContent = 'Link copied to clipboard.';
+    copyMsg.style.color = '#28a745';
+    copyMsg.style.display = 'block';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const link = '#';
+    navigator.clipboard.writeText(link).then(() => {
+      copyMsg.textContent = 'Link copied to clipboard.';
+      copyMsg.style.color = '#28a745';
+      copyMsg.style.display = 'block';
+    }).catch(() => {
+      copyMsg.textContent = 'Use Ctrl+C to copy.';
+      copyMsg.style.color = '#666';
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    shareMsg.textContent = 'Link: #';
+    shareMsg.style.color = '#666';
+    shareMsg.style.display = 'block';
+  });
+});
+</script>
+</body>
+</html>

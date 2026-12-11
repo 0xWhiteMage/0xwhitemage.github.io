@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transit Sheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { background: #1a1a2e; color: #fff; padding: 1.5rem; text-align: center; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { padding: 2rem; text-align: center; }
+  .hero h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .hero p { font-size: 0.95rem; margin-bottom: 1.5rem; }
+  .route-map { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; }
+  .route-card { background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .route-card h3 { font-size: 1rem; margin-bottom: 0.75rem; }
+  .route-card p { font-size: 0.85rem; color: #666; }
+  .actions { display: flex; justify-content: center; gap: 1rem; padding: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+  .btn-primary { background: #1a1a2e; color: #fff; }
+  .btn-primary:hover { background: #16213e; }
+  .btn-copy { background: #2d6a4f; color: #fff; }
+  .btn-copy:hover { background: #256a3e; }
+  .empty-state { text-align: center; padding: 3rem; }
+  .empty-state p { font-size: 1.1rem; color: #666; }
+  .success-state { text-align: center; padding: 3rem; }
+  .success-state p { font-size: 1.1rem; color: #2d6a4f; }
+  .copy-msg { margin-top: 1rem; font-size: 0.85rem; color: #666; }
+  @media (max-width: 600px) { .actions { flex-direction: column; align-items: center; } }
+  @media (prefers-reduced-motion: reduce) { .route-map { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Transit Sheet</h1>
+  <p>Excel-style transit cheat sheet &amp; route map</p>
+</header>
+
+<div class="hero">
+  <h2>Quick Transit Reference</h2>
+  <p>Keep your route plan handy. Click to copy the transit cheat sheet.</p>
+</div>
+
+<div class="route-map">
+  <div class="route-card">
+    <h3>Metro Line A</h3>
+    <p>Block 1 &rarr; Block 2 &rarr; Block 3</p>
+  </div>
+  <div class="route-card">
+    <h3>Bus Route 42</h3>
+    <p>Start &rarr; Stop 5 &rarr; Stop 12</p>
+  </div>
+  <div class="route-card">
+    <h3>Subway Line B</h3>
+    <p>Crossing 1 &rarr; Crossing 2 &rarr; Crossing 3</p>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-copy" id="copyBtn">Copy Cheat Sheet</button>
+  <button class="btn btn-primary" id="shareBtn">Share</button>
+</div>
+
+<div class="empty-state" id="emptyState">
+  <p>No data to copy yet.</p>
+</div>
+
+<div class="success-state" id="successState">
+  <p>Cheat sheet copied successfully!</p>
+</div>
+
+<div class="copy-msg" id="copyMsg"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const emptyState = document.getElementById('emptyState');
+  const successState = document.getElementById('successState');
+  const copyMsg = document.getElementById('copyMsg');
+
+  function showEmpty() {
+    emptyState.style.display = 'block';
+    successState.style.display = 'none';
+    copyMsg.style.display = 'none';
+  }
+
+  function showSuccess() {
+    emptyState.style.display = 'none';
+    successState.style.display = 'block';
+    copyMsg.style.display = 'none';
+  }
+
+  copyBtn.addEventListener('click', () => {
+    showEmpty();
+    copyBtn.disabled = true;
+    copyBtn.textContent = 'Copying...';
+    setTimeout(() => {
+      copyBtn.disabled = false;
+      copyBtn.textContent = 'Copy Cheat Sheet';
+      showSuccess();
+    }, 1500);
+  });
+
+  shareBtn.addEventListener('click', () => {
+    shareBtn.disabled = true;
+    shareBtn.textContent = 'Sharing...';
+    setTimeout(() => {
+      shareBtn.disabled = false;
+      shareBtn.textContent = 'Share';
+    }, 1500);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local QA</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 300px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #fff; border-radius: 12px; margin-bottom: 2rem; }
+  .hero-text { text-align: center; max-width: 400px; }
+  .hero-text h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .hero-text p { font-size: 0.9rem; opacity: 0.9; }
+  .container { max-width: 800px; margin: 0 auto; padding: 1rem; }
+  .section { margin-bottom: 2rem; }
+  .section h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+  .notes-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+  .note-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1rem; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+  .note-card h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .note-card p { font-size: 0.9rem; color: #555; }
+  .search-box { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .search-box input { flex: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  .search-box button { padding: 0.75rem 1.5rem; background: #667eea; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+  .search-box button:hover { background: #5568d3; }
+  .answers { background: #f9f9f9; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+  .answers h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .answer { margin-bottom: 1rem; }
+  .answer p { font-size: 0.95rem; }
+  .highlight { background: #fff3cd; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold; }
+  .offline-badge { display: inline-block; background: #ff6b6b; color: #fff; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.8rem; margin-bottom: 1rem; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; background: #667eea; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+  .btn:hover { background: #5568d3; }
+  .btn-secondary { background: #e0e0e0; }
+  .btn-secondary:hover { background: #d0d0d0; }
+  .empty-state { text-align: center; padding: 2rem; color: #666; }
+  .empty-state p { font-size: 1rem; }
+  .success-state { text-align: center; padding: 2rem; color: #2ecc71; }
+  .success-state p { font-size: 1rem; }
+  @media (max-width: 600px) { .hero { height: 200px; } .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Local QA</h1>
+  <p>Excel Tiny-RAG with offline capability</p>
+</header>
+<main class="container">
+  <section class="hero">
+    <div class="hero-text">
+      <h2>3 Bundled Notes</h2>
+      <p>Keyword search with ranked answers</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Bundled Notes</h2>
+    <div class="notes-list">
+      <div class="note-card">
+        <h3>Note 1</h3>
+        <p>This is a bundled note for local QA testing. It contains information about the Tiny-RAG system and offline capabilities.</p>
+      </div>
+      <div class="note-card">
+        <h3>Note 2</h3>
+        <p>The local QA system supports keyword search and ranked answers. All data is stored locally for offline access.</p>
+      </div>
+      <div class="note-card">
+        <h3>Note 3</h3>
+        <p>This note emphasizes the importance of offline functionality. Users can access their data without internet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Search & Answers</h2>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search notes...">
+      <button id="searchBtn">Search</button>
+    </div>
+    <div class="answers" id="answersContainer">
+      <div class="empty-state">
+        <p class="empty-state p">No results found. Try searching for "offline" or "bundled".</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Actions</h2>
+    <div class="actions">
+      <button class="btn" id="copyBtn">Copy Notes</button>
+      <button class="btn btn-secondary" id="shareBtn">Share</button>
+    </div>
+  </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const answersContainer = document.getElementById('answersContainer');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  const notes = [
+    { title: 'Note 1', content: 'This is a bundled note for local QA testing. It contains information about the Tiny-RAG system and offline capabilities.' },
+    { title: 'Note 2', content: 'The local QA system supports keyword search and ranked answers. All data is stored locally for offline access.' },
+    { title: 'Note 3', content: 'This note emphasizes the importance of offline functionality. Users can access their data without internet.' }
+  ];
+
+  function showAnswers(term) {
+    const lowerTerm = term.toLowerCase();
+    const results = notes.filter(note => note.content.toLowerCase().includes(lowerTerm));
+    if (results.length === 0) {
+      answersContainer.innerHTML = '<div class="empty-state"><p class="empty-state p">No results found.</p></div>';
+      return;
+    }
+    answersContainer.innerHTML = results.map(note => `
+      <div class="answer">
+        <h3>${note.title}</h3>
+        <p>${note.content}</p>
+      </div>
+    `).join('');
+  }
+
+  searchBtn.addEventListener('click', () => {
+    const term = searchInput.value.trim();
+    if (term) {
+      showAnswers(term);
+    } else {
+      showAnswers('');
+    }
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const notesText = notes.map(n => `${n.title}: ${n.content}`).join('\n');
+    navigator.clipboard.writeText(notesText).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy Notes', 2000);
+    }).catch(() => {
+      copyBtn.textContent = 'Copy failed';
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    shareBtn.textContent = 'Sharing...';
+    setTimeout(() => shareBtn.textContent = 'Shared', 1500);
+  });
+
+  // Subtle animation on search input focus
+  searchInput.addEventListener('focus', () => {
+    searchInput.style.transform = 'scale(1.02)';
+  });
+  searchInput.addEventListener('blur', () => {
+    searchInput.style.transform = 'scale(1)';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 1rem 0; border-radius: 12px; }
+  .hero-text { text-align: center; color: white; max-width: 400px; }
+  .hero-text h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .hero-text p { font-size: 0.9rem; opacity: 0.9; }
+  .container { max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+  .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .unit-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .unit-row label { font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: 0.05em; }
+  .unit-row select { padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9rem; min-width: 120px; }
+  .unit-row select:focus { outline: 2px solid #667eea; }
+  .input-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .input-group input { flex: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+  .input-group input:focus { outline: 2px solid #667eea; }
+  .result { text-align: center; padding: 1rem; background: #f0f7ff; border-radius: 8px; margin-bottom: 1rem; }
+  .result strong { display: block; font-size: 1.2rem; margin-bottom: 0.25rem; }
+  .copy-btn { padding: 0.75rem 1.5rem; background: #667eea; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .copy-btn:hover { background: #5a7bd6; }
+  .copy-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .actions button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer; min-height: 44px; }
+  .actions button:hover { opacity: 0.9; }
+  .actions .copy-btn { background: #28a745; }
+  .actions .copy-btn:hover { background: #218838; }
+  .actions .clear-btn { background: #dc3545; }
+  .actions .clear-btn:hover { background: #c82333; }
+  .actions .reset-btn { background: #6c757d; }
+  .actions .reset-btn:hover { background: #5a6268; }
+  .status { font-size: 0.85rem; padding: 0.5rem; border-radius: 6px; margin-top: 1rem; }
+  .status.success { background: #d4edda; color: #155724; }
+  .status.error { background: #f8d7da; color: #721c24; }
+  .status.info { background: #d1ecf1; color: #0c5460; }
+  .footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #888; }
+  @media (max-width: 480px) { .container { margin: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Unit Converter</h1>
+  <p>Convert any value between units</p>
+</header>
+<div class="hero">
+  <div class="hero-text">
+    <h2>Quick &amp; Easy</h2>
+    <p>Enter a value and convert instantly</p>
+  </div>
+</div>
+<main class="container">
+  <div class="card">
+    <div class="unit-row">
+      <label for="from-unit">From</label>
+      <select id="from-unit">
+        <option value="length">Length</option>
+        <option value="weight">Weight</option>
+        <option value="volume">Volume</option>
+      </select>
+    </div>
+    <div class="unit-row">
+      <label for="to-unit">To</label>
+      <select id="to-unit">
+        <option value="length">Length</option>
+        <option value="weight">Weight</option>
+        <option value="volume">Volume</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <input type="number" id="value" placeholder="Enter value" step="any">
+    </div>
+    <div class="result" id="result">
+      <strong>Converted</strong>
+      <span id="output">0</span>
+    </div>
+    <div class="actions">
+      <button class="copy-btn" id="copy-btn">Copy Result</button>
+      <button class="clear-btn" id="clear-btn">Clear</button>
+      <button class="reset-btn" id="reset-btn">Reset</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+</main>
+<footer>
+  <p>Unit Converter v1.0</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const fromUnit = document.getElementById('from-unit');
+  const toUnit = document.getElementById('to-unit');
+  const valueInput = document.getElementById('value');
+  const resultEl = document.getElementById('result');
+  const outputEl = document.getElementById('output');
+  const copyBtn = document.getElementById('copy-btn');
+  const clearBtn = document.getElementById('clear-btn');
+  const resetBtn = document.getElementById('reset-btn');
+  const statusEl = document.getElementById('status');
+
+  const units = {
+    length: { in: 1, cm: 100, m: 1000, ft: 0.3048, yd: 1.0936, mi: 0.0000149 },
+    weight: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592, oz: 0.0283495 },
+    volume: { ml: 1, l: 1000, fl: 29.5735, gal: 3.78541, qt: 0.946353 }
+  };
+
+  function convert(value, from, to) {
+    const uFrom = units[from];
+    const uTo = units[to];
+    if (!uFrom || !uTo) return 0;
+    const fromVal = uFrom[from];
+    const toVal = uTo[to];
+    return (value / fromVal) * toVal;
+  }
+
+  function updateResult() {
+    const from = fromUnit.value;
+    const to = toUnit.value;
+    const val = parseFloat(valueInput.value);
+    if (isNaN(val)) {
+      resultEl.textContent = '0';
+      outputEl.textContent = '0';
+      statusEl.textContent = 'Error: Please enter a number';
+      statusEl.className = 'status error';
+      return;
+    }
+    const converted = convert(val, from, to);
+    resultEl.textContent = 'Converted';
+    outputEl.textContent = converted.toFixed(4);
+    statusEl.textContent = 'Success';
+    statusEl.className = 'status success';
+  }
+
+  function copyResult() {
+    if (isNaN(valueInput.value)) return;
+    const text = `Converted: ${valueInput.value} ${fromUnit.value} = ${outputEl.textContent} ${toUnit.value}`;
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.disabled = true;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy Result'; copyBtn.disabled = false; }, 2000);
+    }).catch(() => {
+      copyBtn.textContent = 'Copy failed';
+    });
+  }
+
+  function clearAll() {
+    valueInput.value = '';
+    fromUnit.value = 'length';
+    toUnit.value = 'length';
+    outputEl.textContent = '0';
+    resultEl.textContent = 'Converted';
+    statusEl.textContent = '';
+    statusEl.className = 'status';
+    copyBtn.textContent = 'Copy Result';
+    copyBtn.disabled = false;
+  }
+
+  function resetAll() {
+    clearAll();
+  }
+
+  fromUnit.addEventListener('change', updateResult);
+  toUnit.addEventListener('change', updateResult);
+  valueInput.addEventListener('input', updateResult);
+  copyBtn.addEventListener('click', copyResult);
+  clearBtn.addEventListener('click', clearAll);
+  resetBtn.addEventListener('click', resetAll);
+});
+</script>
+</body>
+</html>

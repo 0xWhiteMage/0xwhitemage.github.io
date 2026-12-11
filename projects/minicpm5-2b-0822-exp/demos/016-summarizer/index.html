@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summarizer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; }
+  .hero svg { width: 80px; height: 80px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
+  textarea { width: 100%; height: 120px; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; font-size: 0.9rem; resize: vertical; }
+  .slider { display: flex; gap: 0.5rem; margin: 1rem 0; }
+  .slider input[type="range"] { width: 100%; accent-color: #4a90e2; }
+  .slider label { font-size: 0.8rem; color: #666; }
+  .output { margin-top: 1rem; }
+  .output h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  ul.bullets { list-style: none; padding: 0; }
+  ul.bullets li { padding: 0.5rem 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+  .actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+  .actions button { flex: 1; padding: 0.75rem; border: none; border-radius: 8px; font-size: 0.9rem; cursor: pointer; }
+  .actions button.copy { background: #4a90e2; color: #fff; }
+  .actions button.copy:hover { background: #3a7bc1; }
+  .actions button.summarize { background: #28a745; color: #fff; }
+  .actions button.summarize:hover { background: #218838; }
+  .actions button.copy:disabled, .actions button.summarize:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 0.5rem; font-size: 0.8rem; color: #666; }
+  .status.success { color: #28a745; }
+  .status.error { color: #dc3545; }
+  .copy-msg { margin-top: 0.5rem; font-size: 0.8rem; color: #666; }
+  @media (max-width: 480px) { .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Summarizer</h1>
+  <p>Excel Short-Doc Summarizer</p>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M12 18v-12"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+</div>
+<div class="container">
+  <textarea id="input" placeholder="Paste your text here..."></textarea>
+  <div class="slider">
+    <label for="length">Length</label>
+    <input type="range" id="length" min="1" max="10" value="5">
+  </div>
+  <div class="output">
+    <h3>Summary</h3>
+    <ul class="bullets" id="bullets"></ul>
+  </div>
+  <div class="actions">
+    <button class="copy" id="copyBtn">Copy</button>
+    <button class="summarize" id="summarizeBtn">Summarize</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="copy-msg" id="copyMsg"></div>
+</div>
+<script>
+document.getElementById('input').focus();
+document.getElementById('length').addEventListener('change', function() { document.getElementById('summarizeBtn').disabled = true; });
+document.getElementById('summarizeBtn').addEventListener('click', function() {
+  const text = document.getElementById('input').value;
+  if (!text) { document.getElementById('status').textContent = 'Please paste text.'; return; }
+  const length = parseInt(document.getElementById('length').value) || 5;
+  const bullets = [];
+  for (let i = 0; i < length; i++) {
+    bullets.push('• ' + text.slice(i * 200, i * 200 + 200).trim());
+  }
+  document.getElementById('bullets').innerHTML = bullets.join('');
+  document.getElementById('status').textContent = 'Summary generated.';
+  document.getElementById('status').className = 'status success';
+});
+document.getElementById('copyBtn').addEventListener('click', function() {
+  const text = document.getElementById('input').value;
+  if (!text) { document.getElementById('copyMsg').textContent = 'No text to copy.'; return; }
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copyMsg').textContent = 'Copied!';
+    setTimeout(() => document.getElementById('copyMsg').textContent = '', 2000);
+  }).catch(() => { document.getElementById('copyMsg').textContent = 'Use Ctrl+C to copy.'; });
+});
+</script>
+</body>
+</html>

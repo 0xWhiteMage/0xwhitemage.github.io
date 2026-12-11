@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxel Lite</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f0f1a; color: #e0e0e0; overflow-x: hidden; }
+  header { text-align: center; padding: 20px 10px; }
+  header h1 { font-size: 1.8rem; letter-spacing: 0.5px; }
+  header p { font-size: 0.9rem; color: #888; margin-top: 4px; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 400px; }
+  .hero svg { width: 100%; max-width: 600px; }
+  .controls { display: flex; justify-content: center; gap: 20px; padding: 20px; flex-wrap: wrap; }
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 0.8rem; color: #666; }
+  input[type="range"] { width: 100%; accent-color: #4a90e2; }
+  .palette { display: flex; gap: 8px; flex-wrap: wrap; }
+  .palette span { width: 32px; height: 32px; border-radius: 4px; border: 1px solid #333; }
+  .actions { display: flex; justify-content: center; gap: 20px; padding: 20px; flex-wrap: wrap; }
+  button { font-size: 1rem; padding: 12px 24px; border-radius: 8px; cursor: pointer; border: none; }
+  button:hover { opacity: 0.9; }
+  button.secondary { background: #333; color: #fff; }
+  button.clear { background: #4a90e2; color: #fff; }
+  button.clear:hover { background: #3a7bc8; }
+  button.success { background: #2ecc71; color: #fff; }
+  button.success:hover { background: #27ae60; }
+  .status { font-size: 0.9rem; color: #666; }
+  .voxel { width: 10px; height: 10px; background: #4a90e2; border-radius: 2px; display: inline-block; }
+  @media (max-width: 600px) { .controls, .actions { flex-direction: column; align-items: center; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voxel Lite</h1>
+  <p>Excel voxel city lite</p>
+</header>
+<main>
+  <div class="hero">
+    <svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#4a90e2"/>
+          <stop offset="100%" style="stop-color:#2ecc71"/>
+        </linearGradient>
+      </defs>
+      <rect width="600" height="400" fill="url(#grad)"/>
+      <circle cx="300" cy="200" r="150" fill="none" stroke="#4a90e2" stroke-width="2"/>
+      <circle cx="300" cy="200" r="80" fill="#4a90e2"/>
+      <circle cx="300" cy="200" r="40" fill="#2ecc71"/>
+      <circle cx="300" cy="200" r="20" fill="#27ae60"/>
+      <circle cx="300" cy="200" r="10" fill="#27ae60"/>
+    </svg>
+    <canvas id="voxelCanvas" width="600" height="400"></canvas>
+  </div>
+  <div class="controls">
+    <div class="control-group">
+      <label>Speed</label>
+      <input type="range" id="speed" min="0" max="100" value="50">
+    </div>
+    <div class="control-group">
+      <label>Palette</label>
+      <div class="palette" id="palette"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="clearBtn" class="clear">Clear</button>
+    <button id="successBtn" class="success">Success</button>
+  </div>
+  <div class="status" id="status">Ready</div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const speedInput = document.getElementById('speed');
+  const paletteDiv = document.getElementById('palette');
+  const clearBtn = document.getElementById('clearBtn');
+  const successBtn = document.getElementById('successBtn');
+  const statusEl = document.getElementById('status');
+  const canvas = document.getElementById('voxelCanvas');
+
+  const PALETTE = ['#4a90e2', '#2ecc71', '#27ae60', '#e74c3c', '#9b59b6'];
+  PALETTE.forEach(color => {
+    const span = document.createElement('span');
+    span.style.backgroundColor = color;
+    span.style.width = '32px';
+    span.style.height = '32px';
+    span.style.borderRadius = '4px';
+    span.style.border = '1px solid #333';
+    paletteDiv.appendChild(span);
+  });
+
+  function generateVoxels() {
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const speed = parseInt(speedInput.value);
+    const rows = 20;
+    const cols = 30;
+    const cellSize = Math.min(canvas.width, canvas.height) / Math.max(rows, cols);
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = c * cellSize;
+        const y = r * cellSize;
+        if (Math.random() < 0.3) {
+          ctx.fillStyle = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+          ctx.fillRect(x, y, cellSize, cellSize);
+        }
+      }
+    }
+  }
+
+  generateVoxels();
+
+  clearBtn.addEventListener('click', () => {
+    canvas.remove();
+    statusEl.textContent = 'Cleared';
+    statusEl.style.color = '#27ae60';
+  });
+
+  successBtn.addEventListener('click', () => {
+    statusEl.textContent = 'Success';
+    statusEl.style.color = '#2ecc71';
+  });
+});
+</script>
+</body>
+</html>

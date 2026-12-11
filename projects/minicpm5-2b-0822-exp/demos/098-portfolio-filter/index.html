@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Portfolio Filter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { text-align: center; padding: 20px; background: #fff; }
+  header h1 { font-size: 1.5rem; margin-bottom: 8px; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 20px; align-items: center; margin: 20px 0; }
+  .hero-visual { flex: 1; height: 200px; background: #e0e0e0; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .hero-visual svg { width: 100%; height: 100%; }
+  .filter-bar { display: flex; gap: 10px; margin: 20px 0; }
+  .filter-bar label { font-size: 0.8rem; color: #666; }
+  .filter-bar select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; }
+  .portfolio { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .portfolio-card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; text-align: center; transition: transform 0.2s; }
+  .portfolio-card:hover { transform: translateY(-4px); }
+  .portfolio-card .name { font-size: 1.1rem; font-weight: 600; }
+  .portfolio-card .amount { font-size: 0.9rem; color: #666; }
+  .portfolio-card .status { font-size: 0.8rem; margin-top: 4px; }
+  .actions { display: flex; gap: 12px; margin: 20px 0; }
+  .actions button { padding: 10px 20px; border: none; border-radius: 4px; font-size: 0.9rem; cursor: pointer; }
+  .actions button:hover { opacity: 0.8; }
+  .actions .copy-btn { background: #007bff; color: #fff; }
+  .actions .copy-btn:hover { background: #0056b3; }
+  .actions .share-btn { background: #28a745; color: #fff; }
+  .actions .share-btn:hover { background: #218838; }
+  .empty-state { text-align: center; padding: 40px; color: #666; }
+  .empty-state h2 { font-size: 1.2rem; margin-bottom: 8px; }
+  .success-state { text-align: center; padding: 40px; color: #28a745; }
+  .success-state h2 { font-size: 1.2rem; margin-bottom: 8px; }
+  .success-state p { font-size: 0.9rem; }
+  @media (prefers-reduced-motion: reduce) { .portfolio-card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Portfolio Filter</h1>
+  <p>Excel-style portfolio filtering</p>
+</header>
+<div class="hero">
+  <div class="hero-visual">
+    <svg width="200" height="200" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="80" fill="none" stroke="#007bff" stroke-width="3"/>
+      <circle cx="100" cy="100" r="50" fill="none" stroke="#28a745" stroke-width="2"/>
+      <text x="100" y="105" text-anchor="middle" font-size="14" fill="#333">Filter</text>
+    </svg>
+  </div>
+  <div>
+    <label for="filter">Filter:</label>
+    <select id="filter">
+      <option value="all">All</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+      <option value="pending">Pending</option>
+    </select>
+  </div>
+</div>
+<div class="filter-bar">
+  <label for="sort">Sort:</label>
+  <select id="sort">
+    <option value="name">Name</option>
+    <option value="amount">Amount</option>
+  </select>
+</div>
+<div class="portfolio" id="portfolio"></div>
+<div class="actions">
+  <button class="copy-btn" id="copyBtn">Copy Data</button>
+  <button class="share-btn" id="shareBtn">Share</button>
+</div>
+<div class="empty-state" id="emptyState">No portfolios match your filter.</div>
+<div class="success-state" id="successState">Portfolio filtered successfully.</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const portfolio = document.getElementById('portfolio');
+  const emptyState = document.getElementById('emptyState');
+  const successState = document.getElementById('successState');
+  const filterSelect = document.getElementById('filter');
+  const sortSelect = document.getElementById('sort');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  const portfolios = [
+    { name: 'Alpha Fund', amount: '$12,500', status: 'Active' },
+    { name: 'Beta Fund', amount: '$8,200', status: 'Active' },
+    { name: 'Gamma Fund', amount: '$5,100', status: 'Inactive' },
+    { name: 'Delta Fund', amount: '$3,400', status: 'Pending' },
+    { name: 'Epsilon Fund', amount: '$2,100', status: 'Active' },
+    { name: 'Zeta Fund', amount: '$1,500', status: 'Inactive' },
+    { name: 'Eta Fund', amount: '$1,200', status: 'Pending' },
+    { name: 'Theta Fund', amount: '$900', status: 'Active' }
+  ];
+
+  function renderPortfolios(filterVal, sortVal) {
+    portfolio.innerHTML = '';
+    const filtered = portfolios.filter(p => {
+      if (filterVal === 'all') return true;
+      return p.status === filterVal;
+    });
+
+    if (filtered.length === 0) {
+      emptyState.style.display = 'block';
+      successState.style.display = 'none';
+      return;
+    }
+
+    if (filtered.length > 0) {
+      emptyState.style.display = 'none';
+      successState.style.display = 'none';
+    }
+
+    filtered.sort((a, b) => {
+      if (sortVal === 'amount') return b.amount.localeCompare(a.amount);
+      return a.name.localeCompare(b.name);
+    });
+
+    filtered.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'portfolio-card';
+      card.innerHTML = `<div class="name">${p.name}</div><div class="amount">${p.amount}</div><div class="status">${p.status}</div>`;
+      portfolio.appendChild(card);
+    });
+  }
+
+  function handleFilter() {
+    renderPortfolios(filterSelect.value, sortSelect.value);
+  }
+
+  function handleCopy() {
+    const data = portfolios.map(p => `${p.name} - ${p.amount} - ${p.status}`).join('\n');
+    navigator.clipboard.writeText(data).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy Data', 2000);
+    }).catch(() => {
+      copyBtn.textContent = 'Copy failed';
+    });
+  }
+
+  function handleShare() {
+    const data = portfolios.map(p => `${p.name} - ${p.amount} - ${p.status}`).join('\n');
+    navigator.clipboard.writeText(data).then(() => {
+      shareBtn.textContent = 'Shared!';
+      setTimeout(() => shareBtn.textContent = 'Share', 2000);
+    }).catch(() => {
+      shareBtn.textContent = 'Share failed';
+    });
+  }
+
+  filterSelect.addEventListener('change', handleFilter);
+  sortSelect.addEventListener('change', handleFilter);
+  copyBtn.addEventListener('click', handleCopy);
+  shareBtn.addEventListener('click', handleShare);
+
+  renderPortfolios('all', 'name');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cart Drawer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .hero svg { width: 80px; height: 80px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .hero svg rect { fill: #4a90e2; }
+  .cart-drawer { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: flex-end; z-index: 100; }
+  .drawer { background: #fff; width: 320px; max-width: 90vw; height: 100%; position: fixed; top: 0; right: 0; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.3); display: flex; flex-direction: column; }
+  .drawer-header { padding: 1rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-header h2 { font-size: 1.1rem; }
+  .drawer-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666; }
+  .drawer-body { flex: 1; padding: 1rem; overflow-y: auto; }
+  .drawer-footer { padding: 1rem; border-top: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  .drawer-footer button { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; }
+  .drawer-footer .btn-primary { background: #4a90e2; color: #fff; }
+  .drawer-footer .btn-secondary { background: #f0f0f0; color: #333; }
+  .item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid #eee; }
+  .item:last-child { border-bottom: none; }
+  .item-name { font-weight: 500; }
+  .item-qty { font-size: 0.85rem; color: #666; }
+  .item-minus, .item-plus { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; }
+  .item-minus { color: #999; }
+  .item-plus { color: #4a90e2; }
+  .empty-state { text-align: center; padding: 3rem; color: #999; }
+  .empty-state svg { width: 48px; height: 48px; margin: 1rem auto; }
+  .success-state { text-align: center; padding: 3rem; color: #4caf50; }
+  .success-state svg { width: 48px; height: 48px; margin: 1rem auto; }
+  .copy-toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 0.75rem 1.5rem; border-radius: 6px; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 200; }
+  @media (max-width: 600px) {
+    .drawer { width: 100%; max-height: 60vh; }
+    .drawer-header { flex-direction: column; gap: 0.5rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Your Cart</h1>
+  <p>Excel-style cart drawer</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#4a90e2" stroke-width="3"/>
+    <path d="M10 50 Q50 10 90 50" fill="none" stroke="#4a90e2" stroke-width="3"/>
+    <circle cx="50" cy="50" r="8" fill="#4a90e2"/>
+  </svg>
+  <svg viewBox="0 0 100 100">
+    <path d="M10 50 Q50 10 90 50" fill="none" stroke="#4a90e2" stroke-width="3"/>
+    <circle cx="50" cy="50" r="8" fill="#4a90e2"/>
+  </svg>
+</div>
+
+<div class="cart-drawer">
+  <div class="drawer">
+    <div class="drawer-header">
+      <h2>Basket</h2>
+      <button class="drawer-close" onclick="closeDrawer()">×</button>
+    </div>
+    <div class="drawer-body">
+      <div id="cart-items"></div>
+    </div>
+    <div class="drawer-footer">
+      <button class="btn-secondary" onclick="clearCart()">Clear</button>
+      <button class="btn-primary" onclick="checkoutMock()">Checkout</button>
+    </div>
+  </div>
+</div>
+
+<div class="copy-toast" id="copy-toast" style="display:none;">Copied to clipboard!</div>
+
+<script>function closeDrawer() {
+  document.querySelector('.cart-drawer').style.display = 'none';
+}
+
+function openDrawer() {
+  document.querySelector('.cart-drawer').style.display = 'flex';
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-items');
+  container.innerHTML = '';
+  const items = [
+    { name: 'Wireless Mouse', qty: 1, price: 25 },
+    { name: 'USB-C Cable', qty: 2, price: 5 },
+    { name: 'Monitor Stand', qty: 1, price: 40 }
+  ];
+  let total = 0;
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `<div class="item-name">${item.name}</div><div class="item-qty">${item.qty}</div><div class="item-minus">-</div><div class="item-plus">+</div>`;
+    const qtyDiv = div.querySelector('.item-qty');
+    const minus = div.querySelector('.item-minus');
+    const plus = div.querySelector('.item-plus');
+    minus.addEventListener('click', () => {
+      const newQty = Math.max(1, parseInt(qtyDiv.textContent) - 1);
+      qtyDiv.textContent = newQty;
+      updateTotal();
+    });
+    plus.addEventListener('click', () => {
+      const newQty = parseInt(qtyDiv.textContent) + 1;
+      qtyDiv.textContent = newQty;
+      updateTotal();
+    });
+    container.appendChild(div);
+    total += item.qty * item.price;
+  });
+  const totalDiv = document.createElement('div');
+  totalDiv.className = 'item';
+  totalDiv.innerHTML = `<div class="item-name">Total</div><div class="item-qty">$${total.toFixed(2)}</div><div class="item-minus" style="display:none;">-</div><div class="item-plus" style="display:none;">+</div>`;
+  container.appendChild(totalDiv);
+}
+
+function updateTotal() {
+  const container = document.getElementById('cart-items');
+  if (!container) return;
+  const items = document.querySelectorAll('.item:not(.item-name)');
+  let total = 0;
+  items.forEach(item => {
+    const qty = parseInt(item.querySelector('.item-qty').textContent);
+    const price = parseFloat(item.querySelector('.item-name').textContent.split(' ').slice(-1).join(' '));
+    total += qty * price;
+  });
+  const totalDiv = document.querySelector('.item:last-child');
+  if (totalDiv) {
+    totalDiv.querySelector('.item-qty').textContent = `$${total.toFixed(2)}`;
+  }
+}
+
+function clearCart() {
+  const container = document.getElementById('cart-items');
+  if (!container) return;
+  container.innerHTML = '';
+  updateTotal();
+}
+
+function checkoutMock() {
+  const container = document.getElementById('cart-items');
+  if (!container) return;
+  const items = document.querySelectorAll('.item:not(.item-name)');
+  let total = 0;
+  items.forEach(item => {
+    const qty = parseInt(item.querySelector('.item-qty').textContent);
+    const price = parseFloat(item.querySelector('.item-name').textContent.split(' ').slice(-1).join(' '));
+    total += qty * price;
+  });
+  const toast = document.getElementById('copy-toast');
+  if (toast) {
+    toast.textContent = `Checkout mocked! Total: $${total.toFixed(2)}`;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
+  }
+  alert(`Checkout mocked! Total: $${total.toFixed(2)}`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderCart();
+});</script>
+</body>
+</html>

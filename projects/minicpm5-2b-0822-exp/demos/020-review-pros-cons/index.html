@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviews Pro/Cons Analyzer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; }
+  header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.95rem; opacity: 0.8; }
+  .container { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .input-area { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  textarea { flex: 1; min-height: 120px; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 0.95rem; resize: vertical; }
+  textarea:focus { outline: 2px solid #1a1a2e; }
+  .actions { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+  button:hover { opacity: 0.9; }
+  button.copy { background: #1a1a2e; color: white; }
+  button.copy:hover { background: #16213e; }
+  button.analyze { background: #1a1a2e; color: white; }
+  button.analyze:hover { background: #16213e; }
+  .result { background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+  .result h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+  .pros { list-style: none; }
+  .pros li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+  .pros li:last-child { border-bottom: none; }
+  .cons { list-style: none; }
+  .cons li { padding: 0.5rem 0; border-bottom: 1px solid #eee; }
+  .cons li:last-child { border-bottom: none; }
+  .summary { background: #f0f4f8; padding: 1rem; border-radius: 8px; font-size: 0.9rem; }
+  .summary p { margin-bottom: 0.5rem; }
+  .empty { text-align: center; color: #888; padding: 2rem; }
+  .success { text-align: center; color: #2e7d32; font-size: 1.2rem; margin-top: 1rem; }
+  .copy-toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: #1a1a2e; color: white; padding: 1rem; border-radius: 8px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  @media (max-width: 480px) { .container { max-width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reviews Pro/Cons Analyzer</h1>
+  <p>Paste reviews and extract pros, cons, and summary</p>
+</header>
+<div class="container">
+  <div class="input-area">
+    <textarea id="reviewInput" placeholder="Paste your reviews here..."></textarea>
+    <div class="actions">
+      <button id="analyzeBtn" class="analyze">Analyze</button>
+      <button id="copyBtn" class="copy">Copy</button>
+    </div>
+  </div>
+  <div class="result" id="resultArea">
+    <div class="empty">Paste reviews to analyze</div>
+  </div>
+  <div class="copy-toast" id="copyToast">Copied to clipboard!</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('reviewInput');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const resultArea = document.getElementById('resultArea');
+  const toast = document.getElementById('copyToast');
+
+  function extractProsCons(text) {
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    const pros = [];
+    const cons = [];
+    let currentCategory = null;
+
+    lines.forEach(line => {
+      const lower = line.toLowerCase();
+      if (lower.startsWith('pros') || lower.startsWith('cons')) {
+        currentCategory = lower.replace(/^pros|cons/i, '').trim();
+        return;
+      }
+      if (currentCategory === 'pros') {
+        pros.push(line);
+      } else if (currentCategory === 'cons') {
+        cons.push(line);
+      }
+    });
+
+    return { pros, cons };
+  }
+
+  function renderResults(data) {
+    resultArea.innerHTML = `
+      <h2>Analysis Results</h2>
+      <ul class="pros">
+        ${data.pros.map(p => `<li>${p}</li>`).join('')}
+      </ul>
+      <ul class="cons">
+        ${data.cons.map(c => `<li>${c}</li>`).join('')}
+      </ul>
+      <div class="summary">
+        <p><strong>Total Pros:</strong> ${data.pros.length}</p>
+        <p><strong>Total Cons:</strong> ${data.cons.length}</p>
+        <p><strong>Summary:</strong> ${data.pros.length > 0 ? 'Positive feedback detected.' : 'No pros found.'}</p>
+      </div>
+    `;
+  }
+
+  function analyze() {
+    const text = input.value.trim();
+    if (!text) {
+      resultArea.innerHTML = '<div class="empty">Paste reviews to analyze</div>';
+      return;
+    }
+    const data = extractProsCons(text);
+    renderResults(data);
+  }
+
+  function copyToClipboard() {
+    const text = input.value.trim();
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      toast.textContent = 'Copied to clipboard!';
+      toast.style.opacity = '1';
+      toast.style.backgroundColor = '#1a1a2e';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.backgroundColor = '';
+      }, 2000);
+    }).catch(() => {
+      // Fallback for older browsers
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      toast.textContent = 'Copied to clipboard!';
+      toast.style.opacity = '1';
+      toast.style.backgroundColor = '#1a1a2e';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.backgroundColor = '';
+      }, 2000);
+    });
+  }
+
+  analyzeBtn.addEventListener('click', analyze);
+  copyBtn.addEventListener('click', copyToClipboard);
+});
+</script>
+</body>
+</html>

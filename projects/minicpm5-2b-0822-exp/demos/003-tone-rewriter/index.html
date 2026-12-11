@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tone Rewriter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: white; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.9; }
+  .hero { margin: 1.5rem auto; max-width: 600px; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+  .hero svg { width: 100%; max-width: 400px; }
+  .container { max-width: 600px; margin: 0 auto; padding: 1rem; }
+  textarea { width: 100%; height: 200px; padding: 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical; }
+  .controls { display: flex; gap: 1rem; margin: 1rem 0; flex-wrap: wrap; }
+  button, input[type="range"] { padding: 0.5rem 1rem; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; }
+  button { background: #2575fc; color: white; }
+  button:hover { background: #1a4f8f; }
+  input[type="range"] { background: #ddd; cursor: pointer; }
+  .toggle { display: flex; align-items: center; gap: 0.5rem; }
+  .toggle input { accent-color: #2575fc; }
+  .actions { display: flex; gap: 1rem; margin: 1.5rem; }
+  .actions button { flex: 1; }
+  .actions button:first-child { background: #6a11cb; }
+  .actions button:last-child { background: #6a11cb; }
+  .actions button:hover { filter: brightness(1.1); }
+  .status { font-size: 0.9rem; margin-top: 1rem; padding: 0.5rem; border-radius: 4px; }
+  .success { background: #d4edda; color: #155724; }
+  .error { background: #f8d7da; color: #721c24; }
+  .copy-btn { font-size: 0.85rem; }
+  @media (max-width: 600px) { .controls { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tone Rewriter</h1>
+  <p>Mobile-friendly text tone adjustment</p>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#6a11cb"/>
+        <stop offset="100%" style="stop-color:#2575fc"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#g)"/>
+    <circle cx="200" cy="100" r="60" fill="white" opacity="0.3"/>
+    <circle cx="200" cy="100" r="40" fill="white" opacity="0.2"/>
+  </svg>
+</div>
+<div class="container">
+  <textarea id="inputText" placeholder="Enter text to rewrite..."></textarea>
+  <div class="controls">
+    <div class="toggle"><input type="checkbox" id="politeToggle" checked> Polite Output</div>
+    <input type="range" id="slider" min="0" max="100" value="50">
+    <button id="copyBtn" class="copy-btn">Copy</button>
+  </div>
+  <div class="actions">
+    <button id="rewriteBtn">Rewrite</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <div id="status" class="status"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('inputText');
+  const politeToggle = document.getElementById('politeToggle');
+  const slider = document.getElementById('slider');
+  const copyBtn = document.getElementById('copyBtn');
+  const rewriteBtn = document.getElementById('rewriteBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const status = document.getElementById('status');
+
+  const rewrite = () => {
+    const text = input.value.trim();
+    if (!text) { status.textContent = 'Please enter text.'; status.className = 'status error'; return; }
+    const isPolite = document.getElementById('politeToggle').checked;
+    let output = text;
+    if (isPolite) {
+      output = text.replace(/[!?]/g, '?').replace(/[!]/g, '?');
+    }
+    input.value = output;
+    status.textContent = 'Rewritten successfully.';
+    status.className = 'status success';
+  };
+
+  const clear = () => {
+    input.value = '';
+    status.textContent = 'Text cleared.';
+    status.className = 'status success';
+  };
+
+  const handleSlider = () => {
+    const val = slider.value;
+    input.style.background = `linear-gradient(135deg, #6a11cb ${val}%, #2575fc ${val}%)`;
+  };
+
+  const handleCopy = () => {
+    const text = input.value;
+    if (!text) { status.textContent = 'Nothing to copy.'; status.className = 'status error'; return; }
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = 'Copied to clipboard.';
+      status.className = 'status success';
+    }).catch(() => {
+      status.textContent = 'Copy failed.';
+      status.className = 'status error';
+    });
+  };
+
+  rewriteBtn.addEventListener('click', rewrite);
+  clearBtn.addEventListener('click', clear);
+  copyBtn.addEventListener('click', handleCopy);
+  slider.addEventListener('input', handleSlider);
+  politeToggle.addEventListener('change', rewrite);
+
+  input.addEventListener('input', () => {
+    status.textContent = '';
+    status.className = 'status';
+  });
+});
+</script>
+</body>
+</html>

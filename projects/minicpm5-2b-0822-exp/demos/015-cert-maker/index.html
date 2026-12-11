@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cert Maker</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f5f5; color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+  .container { width: 100%; max-width: 640px; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.8rem; font-weight: 700; }
+  header p { color: #666; margin-top: 8px; }
+  .hero { width: 100%; height: 280px; background: #f9f9f9; border-radius: 8px; margin-bottom: 32px; position: relative; overflow: hidden; }
+  .hero svg { width: 100%; height: 100%; }
+  .form-group { margin-bottom: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  input, textarea { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 1rem; }
+  input:focus, textarea:focus { outline: none; border-color: #4a90d9; }
+  .btn-group { display: flex; gap: 12px; margin-top: 24px; }
+  button { padding: 12px 24px; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+  button:hover { opacity: 0.9; }
+  .btn-generate { background: #4a90d9; color: #fff; }
+  .btn-download { background: #2ecc71; color: #fff; }
+  .btn-clear { background: #e74c3c; color: #fff; }
+  .btn-clear:hover { background: #c0392b; }
+  .result { margin-top: 24px; text-align: center; padding: 20px; background: #f0f7ff; border-radius: 8px; min-height: 120px; }
+  .result svg { width: 100%; max-width: 300px; }
+  .result p { margin-top: 12px; font-size: 0.9rem; }
+  .success { color: #2ecc71; }
+  .error { color: #e74c3c; }
+  @media (max-width: 480px) { .container { padding: 20px; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Cert Maker</h1>
+<p>Build and download a custom certificate</p>
+</header>
+<div class="hero">
+<svg viewBox="0 0 400 280" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="280" fill="#f9f9f9"/>
+<text x="200" y="140" text-anchor="middle" fill="#333" font-size="24" font-weight="bold">Certificate</text>
+<text x="200" y="160" text-anchor="middle" fill="#666" font-size="14">Parchment</text>
+<path d="M100,120 Q200,80 300,120" stroke="#4a90d9" stroke-width="2" fill="none"/>
+<path d="M100,120 Q200,80 300,120" stroke="#4a90d9" stroke-width="2" fill="none" stroke-dasharray="4,4"/>
+</svg>
+</div>
+<form id="certForm">
+<div class="form-group">
+<label for="name">Name</label>
+<input type="text" id="name" placeholder="Enter name">
+</div>
+<div class="form-group">
+<label for="achievement">Achievement</label>
+<textarea id="achievement" rows="3" placeholder="Enter achievement"></textarea>
+</div>
+<button type="submit" class="btn-generate">Generate Certificate</button>
+<button type="button" class="btn-clear" id="clearBtn">Clear</button>
+</form>
+<div class="result" id="result">
+<p id="resultText">Click "Generate Certificate" to create a mock certificate.</p>
+</div>
+</div>
+<script>
+document.getElementById('clearBtn').addEventListener('click', function() {
+  document.getElementById('name').value = '';
+  document.getElementById('achievement').value = '';
+  document.getElementById('resultText').textContent = 'Click "Generate Certificate" to create a mock certificate.';
+});
+document.getElementById('certForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const achievement = document.getElementById('achievement').value.trim();
+  if (!name || !achievement) {
+    document.getElementById('resultText').textContent = 'Please fill in both fields.';
+    document.getElementById('resultText').className = 'result error';
+    return;
+  }
+  const svg = document.getElementById('result').innerHTML;
+  const pngData = 'data:image/png;base64,' + btoa(encodeURIComponent(svg));
+  const link = document.createElement('a');
+  link.href = pngData;
+  link.download = 'certificate-' + name + '.png';
+  link.click();
+  document.getElementById('resultText').textContent = 'Certificate downloaded!';
+  document.getElementById('resultText').className = 'result success';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Stories Viewer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { text-align: center; padding: 20px; }
+  header h1 { font-size: 1.5rem; }
+  .hero { width: 360px; height: 200px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); margin: 20px auto; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .hero-text { color: white; text-align: center; font-size: 1.2rem; }
+  .hero svg { width: 100%; height: 100%; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin: 20px auto; max-width: 360px; }
+  .progress-bar { width: 100%; height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #6a11cb; border-radius: 4px; width: 0%; transition: width 0.4s ease; }
+  .progress-label { font-size: 0.8rem; color: #666; }
+  .carousel { display: flex; gap: 10px; justify-content: center; max-width: 360px; margin: 20px auto; }
+  .card { width: 100%; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .card img { width: 100%; height: 150px; object-fit: cover; }
+  .card .meta { padding: 10px; font-size: 0.8rem; color: #666; }
+  .actions { display: flex; gap: 10px; justify-content: center; margin: 20px auto; max-width: 360px; }
+  .btn { padding: 12px 24px; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; }
+  .btn-primary { background: #6a11cb; color: white; }
+  .btn-secondary { background: #f5f5f5; color: #333; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 20px; font-size: 0.9rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  .copy-btn { padding: 10px 20px; font-size: 0.9rem; }
+  .copy-btn:focus { outline: 2px solid #6a11cb; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stories Viewer</h1>
+</header>
+<div class="hero">
+  <div class="hero-text">Tap to explore stories</div>
+  <svg width="100%" height="100%" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="180" cy="100" r="80" fill="white" opacity="0.3"/>
+    <path d="M0,100 L180,100 L360,100" stroke="#6a11cb" stroke-width="4" fill="none"/>
+    <circle cx="180" cy="100" r="15" fill="#6a11cb"/>
+  </svg>
+</div>
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-label">Loading...</span>
+</div>
+<div class="carousel">
+  <div class="card">
+    <div class="card-img">
+      <svg width="100%" height="100%" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="300" fill="#6a11cb"/>
+        <circle cx="200" cy="150" r="100" fill="white" opacity="0.5"/>
+        <path d="M0,150 L200,150 L400,150" stroke="#2575fc" stroke-width="4" fill="none"/>
+        <circle cx="200" cy="150" r="20" fill="#2575fc"/>
+      </svg>
+    </div>
+    <div class="meta">Story 1</div>
+  </div>
+  <div class="card">
+    <div class="card-img">
+      <svg width="100%" height="100%" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="300" fill="#2575fc"/>
+        <circle cx="200" cy="150" r="100" fill="white" opacity="0.5"/>
+        <path d="M0,150 L200,150 L400,150" stroke="#6a11cb" stroke-width="4" fill="none"/>
+        <circle cx="200" cy="150" r="20" fill="#6a11cb"/>
+      </svg>
+    </div>
+    <div class="meta">Story 2</div>
+  </div>
+  <div class="card">
+    <div class="card-img">
+      <svg width="100%" height="100%" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="300" fill="#6a11cb"/>
+        <circle cx="200" cy="150" r="100" fill="white" opacity="0.5"/>
+        <path d="M0,150 L200,150 L400,150" stroke="#2575fc" stroke-width="4" fill="none"/>
+        <circle cx="200" cy="150" r="20" fill="#2575fc"/>
+      </svg>
+    </div>
+    <div class="meta">Story 3</div>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn btn-primary" id="skipBtn">Skip</button>
+  <button class="btn btn-secondary" id="copyBtn">Copy</button>
+</div>
+<div class="status" id="status">Ready</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const progressFill = document.getElementById('progressFill');
+  const skipBtn = document.getElementById('skipBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const status = document.getElementById('status');
+
+  function updateProgress(percent) {
+    progressFill.style.width = percent + '%';
+  }
+
+  function setStatus(msg, type) {
+    status.textContent = msg;
+    status.className = 'status ' + type;
+  }
+
+  setStatus('Loading stories...', 'error');
+
+  setTimeout(() => {
+    updateProgress(100);
+    setStatus('All stories loaded', 'success');
+  }, 800);
+
+  skipBtn.addEventListener('click', () => {
+    setStatus('Skipped', 'success');
+  });
+
+  copyBtn.addEventListener('click', () => {
+    setStatus('Copy failed', 'error');
+  });
+});
+</script>
+</body>
+</html>

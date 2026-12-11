@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handbook Search</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .search-bar { max-width: 600px; margin: 1.5rem auto; display: flex; gap: 0.5rem; }
+  .search-bar input { flex: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  .search-bar button { padding: 0.75rem 1.5rem; background: #007bff; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .search-bar button:hover { background: #0056b3; }
+  .results { max-width: 600px; margin: 2rem auto; }
+  .result-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .result-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .result-card .badge { display: inline-block; background: #007bff; color: #fff; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.8rem; margin-bottom: 0.75rem; }
+  .result-card .highlight { background: #fff3cd; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: bold; }
+  .result-card .meta { font-size: 0.85rem; color: #666; margin-top: 0.5rem; }
+  .empty-state { max-width: 600px; margin: 2rem auto; text-align: center; padding: 2rem; }
+  .empty-state p { font-size: 1.1rem; color: #666; }
+  .actions { max-width: 600px; margin: 2rem auto; display: flex; gap: 1rem; justify-content: center; }
+  .btn { padding: 0.75rem 1.5rem; background: #007bff; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .btn:hover { background: #0056b3; }
+  .btn-secondary { background: #6c757d; }
+  .btn-secondary:hover { background: #5a6268; }
+  @media (max-width: 600px) { .search-bar { flex-direction: column; } .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .result-card { animation: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .result-card { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Handbook Search</h1>
+  <p>Excel Handbook Entries</p>
+</header>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search keywords...">
+  <button id="searchBtn">Search</button>
+</div>
+
+<div class="results" id="resultsContainer"></div>
+
+<div class="empty-state" id="emptyState">
+  <p>No results found.</p>
+</div>
+
+<div class="actions">
+  <button class="btn" id="copyBtn">Copy to Clipboard</button>
+  <button class="btn btn-secondary" id="shareBtn">Share Link</button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const resultsContainer = document.getElementById('resultsContainer');
+  const emptyState = document.getElementById('emptyState');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  const entries = [
+    { title: "Introduction to Excel", keywords: ["Excel", " Basics", "Tips"], content: "Learn the basics of Excel. Use formulas and functions to analyze data efficiently." },
+    { title: "Advanced Data Analysis", keywords: ["Data Analysis", "Pivot Tables", "Excel"], content: "Master advanced data analysis techniques with pivot tables and complex formulas." },
+    { title: "Excel for Beginners", keywords: ["Excel", "Beginners", "Guides"], content: "A beginner's guide to Excel. Perfect for new users looking to improve their skills." }
+  ];
+
+  function searchEntries(query) {
+    const lowerQuery = query.toLowerCase();
+    const results = entries.filter(entry =>
+      entry.keywords.some(k => k.toLowerCase().includes(lowerQuery))
+    );
+    return results;
+  }
+
+  function renderResults(entries) {
+    resultsContainer.innerHTML = '';
+    if (entries.length === 0) {
+      emptyState.style.display = 'block';
+      return;
+    }
+    emptyState.style.display = 'none';
+
+    entries.forEach(entry => {
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.innerHTML = `
+        <h3>${entry.title}</h3>
+        <span class="badge">${entry.title.split(' ')[0]}</span>
+        <div class="highlight">${entry.content}</div>
+        <div class="meta">Keywords: ${entry.keywords.join(', ')}</div>
+      `;
+      resultsContainer.appendChild(card);
+    });
+  }
+
+  searchBtn.addEventListener('click', () => {
+    const query = searchInput.value.trim();
+    if (query) {
+      renderResults(searchEntries(query));
+    } else {
+      renderResults([]);
+    }
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = document.getElementById('resultsContainer').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy to Clipboard', 2000);
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    const text = document.getElementById('resultsContainer').innerText;
+    window.open(`https://example.com/results?text=${encodeURIComponent(text)}`, '_blank');
+  });
+});
+</script>
+</body>
+</html>

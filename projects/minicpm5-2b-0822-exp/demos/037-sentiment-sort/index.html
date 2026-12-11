@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment Sort</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .container { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .input-area { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  textarea { flex: 1; min-height: 120px; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 0.9rem; resize: vertical; }
+  textarea:focus { outline: 2px solid #4a90d9; }
+  .actions { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 0.95rem; }
+  button:hover { opacity: 0.9; }
+  .btn-primary { background: #4a90d9; color: #fff; }
+  .btn-secondary { background: #fff; border: 2px solid #4a90d9; }
+  .btn-success { background: #28a745; color: #fff; }
+  .btn-danger { background: #dc3545; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chart-container { background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+  .chart-title { font-size: 1rem; margin-bottom: 1rem; }
+  .bar-chart { display: flex; align-items: flex-end; height: 200px; gap: 0.5rem; }
+  .bar { flex: 1; background: linear-gradient(to top, #4a90d9, #28a745); border-radius: 4px 4px 0 0; padding: 0.25rem 0; }
+  .bar-label { font-size: 0.8rem; color: #666; margin-top: 0.25rem; }
+  .result-box { background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .result-title { font-size: 1rem; margin-bottom: 0.5rem; }
+  .empty-state { text-align: center; padding: 2rem; color: #888; }
+  .empty-state svg { width: 3rem; height: 3rem; margin: 1rem auto; }
+  .copy-msg { font-size: 0.85rem; color: #666; margin-top: 0.5rem; }
+  @media (max-width: 480px) { .input-area { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .bar-chart { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sentiment Sort</h1>
+  <p>Paste tweets and sort by sentiment</p>
+</header>
+<div class="container">
+  <div class="input-area">
+    <textarea id="tweets" placeholder="Paste your tweets here..."></textarea>
+    <div class="actions">
+      <button id="sortBtn" class="btn-primary">Sort</button>
+      <button id="copyBtn" class="btn-secondary">Copy</button>
+      <button id="clearBtn" class="btn-danger">Clear</button>
+    </div>
+  </div>
+  <div class="chart-container">
+    <div class="chart-title">Sentiment Bar Chart</div>
+    <div class="bar-chart" id="chart"></div>
+  </div>
+  <div class="result-box">
+    <div class="result-title">Results</div>
+    <div id="resultText"></div>
+    <div class="copy-msg" id="copyMsg"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const tweetsInput = document.getElementById('tweets');
+  const sortBtn = document.getElementById('sortBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const chart = document.getElementById('chart');
+  const resultText = document.getElementById('resultText');
+  const copyMsg = document.getElementById('copyMsg');
+
+  function renderChart(data) {
+    chart.innerHTML = '';
+    data.forEach((item, index) => {
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      bar.style.height = `${item.value}%`;
+      bar.style.animationDelay = `${index * 20}ms`;
+      bar.style.animation = 'barMove 1s ease-out forwards';
+      const label = document.createElement('div');
+      label.className = 'bar-label';
+      label.textContent = item.label;
+      bar.appendChild(label);
+      chart.appendChild(bar);
+    });
+  }
+
+  function sortSentiments(tweets) {
+    const parsed = tweets.split('\n').map(t => {
+      if (!t.trim()) return null;
+      const [sentiment, text] = t.trim().split(/\s+/).slice(0, 2);
+      return { sentiment: sentiment, text: text };
+    }).filter(Boolean);
+    parsed.sort((a, b) => {
+      const order = { positive: 1, negative: -1 };
+      return (order[a.sentiment] || 0) - (order[b.sentiment] || 0);
+    });
+    return parsed;
+  }
+
+  function showResult(data) {
+    const total = data.length;
+    const pos = data.filter(d => d.sentiment === 'positive').length;
+    const neg = data.filter(d => d.sentiment === 'negative').length;
+    resultText.innerHTML = `${total} tweets sorted. ${pos} positive, ${neg} negative.`;
+    if (total > 0) {
+      copyMsg.textContent = 'Copied to clipboard!';
+      setTimeout(() => copyMsg.textContent = '', 2000);
+    }
+  }
+
+  function handleSort() {
+    const raw = tweetsInput.value;
+    const data = sortSentiments(raw);
+    renderChart(data);
+    showResult(data);
+    sortBtn.disabled = true;
+    setTimeout(() => { sortBtn.disabled = false; }, 1000);
+  }
+
+  function handleCopy() {
+    const text = tweetsInput.value.trim();
+    if (!text) {
+      copyMsg.textContent = 'Nothing to copy.';
+      return;
+    }
+    navigator.clipboard.writeText(text).then(() => {
+      copyMsg.textContent = 'Copied to clipboard!';
+      setTimeout(() => copyMsg.textContent = '', 2000);
+    }).catch(() => {
+      copyMsg.textContent = 'Copy failed. Use Ctrl+C.';
+    });
+  }
+
+  function handleClear() {
+    tweetsInput.value = '';
+    renderChart([]);
+    resultText.innerHTML = '';
+    copyMsg.textContent = '';
+    sortBtn.disabled = false;
+  }
+
+  tweetsInput.addEventListener('input', () => {
+    renderChart([]);
+    sortBtn.disabled = true;
+    setTimeout(() => { sortBtn.disabled = false; }, 100);
+  });
+
+  sortBtn.addEventListener('click', handleSort);
+  copyBtn.addEventListener('click', handleCopy);
+  clearBtn.addEventListener('click', handleClear);
+});
+</script>
+</body>
+</html>

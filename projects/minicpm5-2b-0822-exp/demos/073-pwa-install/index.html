@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PWA Install Card</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 2rem; text-align: center; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; margin: 2rem 0; background: #fff; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+  .hero svg { width: 80px; height: 80px; }
+  .card { background: #fff; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .card h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .badge { display: inline-block; background: #4CAF50; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold; font-size: 0.9rem; }
+  .steps { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+  .step { background: #f0f0f0; padding: 1rem; border-radius: 8px; }
+  .step h4 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.85rem; color: #666; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: #4CAF50; color: white; }
+  .btn-primary:hover { background: #45a049; }
+  .btn-secondary { background: #757575; color: white; }
+  .btn-secondary:hover { background: #6c757d; }
+  .copy-btn { background: #2196F3; color: white; }
+  .copy-btn:hover { background: #0b7dda; }
+  .copy-btn:focus { outline: 3px solid #2196F3; outline-offset: 2px; }
+  .copy-success { margin-top: 1rem; padding: 1rem; background: #e8f5e9; border-radius: 8px; font-size: 0.9rem; }
+  .copy-error { margin-top: 1rem; padding: 1rem; background: #ffebee; border-radius: 8px; font-size: 0.9rem; }
+  .instructions { margin-top: 1.5rem; font-size: 0.8rem; color: #666; }
+  @media (max-width: 600px) { .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>PWA Install Card</h1>
+  <p>Build 073 — Mobile Web Builder</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    <path d="M22 5h-4l-3 9L9 13l-3 9H2"/>
+  </svg>
+</div>
+
+<div class="card">
+  <h2>PWA Install Card</h2>
+  <span class="badge">INSTALLABLE</span>
+  <div class="steps">
+    <div class="step">
+      <h4>Step 1: Install</h4>
+      <p>Install the app from your device's app store.</p>
+    </div>
+    <div class="step">
+      <h4>Step 2: Verify</h4>
+      <p>Confirm the app is active and running.</p>
+    </div>
+    <div class="step">
+      <h4>Step 3: Share</h4>
+      <p>Copy the install link to share with others.</p>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="installBtn">Install PWA</button>
+    <button class="btn btn-secondary" id="shareBtn">Share Link</button>
+    <button class="btn copy-btn" id="copyBtn">Copy Link</button>
+  </div>
+  <div class="copy-success" id="copySuccess">Link copied to clipboard!</div>
+  <div class="copy-error" id="copyError">Failed to copy. Please try again.</div>
+  <div class="instructions">This card demonstrates PWA installation features. No backend required.</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const installBtn = document.getElementById('installBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const copySuccess = document.getElementById('copySuccess');
+  const copyError = document.getElementById('copyError');
+
+  // Simple PWA install action (simulated)
+  installBtn.addEventListener('click', () => {
+    copySuccess.textContent = 'Install initiated. Open your device settings to install.';
+    copySuccess.style.background = '#e8f5e9';
+    copySuccess.style.color = '#2e7d32';
+    copyError.textContent = '';
+    copyError.style.display = 'none';
+  });
+
+  // Share link action (simulated)
+  shareBtn.addEventListener('click', () => {
+    copySuccess.textContent = 'Share link generated. Use the URL to share.';
+    copySuccess.style.background = '#e8f5e9';
+    copySuccess.style.color = '#2e7d32';
+    copyError.textContent = '';
+    copyError.style.display = 'none';
+  });
+
+  // Copy link action
+  copyBtn.addEventListener('click', () => {
+    const link = 'https://example.com/pwa-install';
+    navigator.clipboard.writeText(link).then(() => {
+      copySuccess.textContent = 'Link copied to clipboard!';
+      copySuccess.style.background = '#e8f5e9';
+      copySuccess.style.color = '#2e7d32';
+      copyError.textContent = '';
+      copyError.style.display = 'none';
+    }).catch(() => {
+      copyError.textContent = 'Failed to copy. Please try again.';
+      copyError.style.display = 'block';
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Tip Calculator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: #16213e; margin: 1rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .container { max-width: 360px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 8px; padding: 1.5rem; }
+  .card h2 { margin-bottom: 1rem; }
+  .inputs { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .input-group { flex: 1; }
+  .input-group label { display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: #666; }
+  .input-group input { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+  .actions { display: flex; gap: 0.5rem; }
+  button { flex: 1; padding: 0.75rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+  .calc-btn { background: #4caf50; color: #fff; }
+  .copy-btn { background: #2196f3; color: #fff; }
+  .split-btn { background: #ff9800; color: #fff; }
+  .result { margin-top: 1rem; font-size: 1.2rem; font-weight: bold; }
+  .empty { color: #999; }
+  .success { color: #4caf50; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tip Calculator</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#4caf50" stroke-width="3"/>
+    <path d="M50 30 L70 70 L50 90 L30 70 Z" fill="#4caf50"/>
+  </svg>
+</div>
+<div class="container">
+  <div class="card">
+    <h2>Enter your details</h2>
+    <div class="inputs">
+      <div class="input-group">
+        <label>Bill Amount</label>
+        <input type="number" id="bill" placeholder="e.g. 10">
+      </div>
+      <div class="input-group">
+        <label>Tip %</label>
+        <input type="number" id="tipPct" placeholder="e.g. 15">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="calc-btn" id="calcBtn">Calculate</button>
+      <button class="copy-btn" id="copyBtn">Copy Total</button>
+      <button class="split-btn" id="splitBtn">Split</button>
+    </div>
+    <div class="result" id="result">Total: $0.00</div>
+  </div>
+</div>
+<script>
+document.getElementById('calcBtn').addEventListener('click', function() {
+  const bill = parseFloat(document.getElementById('bill').value) || 0;
+  const tipPct = parseFloat(document.getElementById('tipPct').value) || 0;
+  const total = bill * (1 + tipPct / 100);
+  document.getElementById('result').textContent = `Total: $${total.toFixed(2)}`;
+});
+document.getElementById('copyBtn').addEventListener('click', function() {
+  const total = parseFloat(document.getElementById('bill').value) * (1 + parseFloat(document.getElementById('tipPct').value) / 100);
+  navigator.clipboard.writeText(`Total: $${total.toFixed(2)}`).then(() => {
+    alert(`Copied: $${total.toFixed(2)}`);
+  });
+});
+document.getElementById('splitBtn').addEventListener('click', function() {
+  const bill = parseFloat(document.getElementById('bill').value) || 0;
+  const tipPct = parseFloat(document.getElementById('tipPct').value) || 0;
+  const total = bill * (1 + tipPct / 100);
+  alert(`Total: $${total.toFixed(2)}`);
+});
+</script>
+</body>
+</html>

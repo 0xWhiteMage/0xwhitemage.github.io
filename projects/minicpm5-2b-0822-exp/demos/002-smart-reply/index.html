@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Smart Reply Bar</title>
+<style>
+  :root { --indigo: #4f46e5; --indigo-dark: #4338ca; --bg: #f8fafc; --text: #1e293b; --border: #e2e8f0; --success: #22c55e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--indigo); color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.25rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 120px; margin: 1rem 0; }
+  .hero svg { width: 80px; height: 80px; }
+  .input-row { display: flex; gap: 1rem; margin: 1rem 0; }
+  input[type="text"] { flex: 1; padding: 0.75rem; border: 2px solid var(--border); border-radius: 8px; font-size: 1rem; }
+  input[type="text"]:focus { outline: 2px solid var(--indigo); }
+  .suggestions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+  .suggestion { padding: 0.75rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+  .suggestion:hover { background: #f1f5f9; }
+  .suggestion .label { font-size: 0.75rem; color: #64748b; }
+  .suggestion .text { font-size: 1rem; margin-top: 0.25rem; }
+  .actions { display: flex; gap: 1rem; margin-top: 1rem; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+  button.send { background: var(--indigo); color: #fff; }
+  button.send:hover { background: var(--indigo-dark); }
+  button.copy { background: var(--indigo-dark); color: #fff; }
+  button.copy:hover { background: #4338ca; }
+  .status { margin-top: 1rem; font-size: 0.875rem; }
+  .status.success { color: var(--success); }
+  .pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Smart Reply Bar</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="36" fill="none" stroke="#fff" stroke-width="3"/>
+    <path d="M20 50 Q40 30 60 50" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/>
+  </svg>
+</div>
+<div class="input-row">
+  <input type="text" id="msgInput" placeholder="Type a message..." autocomplete="off">
+  <div class="suggestions" id="suggestions"></div>
+</div>
+<div class="actions">
+  <button id="sendBtn">Send</button>
+  <button id="copyBtn">Copy</button>
+</div>
+<div class="status" id="status">Ready</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('msgInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const suggestions = document.getElementById('suggestions');
+  const status = document.getElementById('status');
+
+  const replies = [
+    "Great idea!",
+    "That's a good point.",
+    "Nice to hear that."
+  ];
+
+  input.addEventListener('input', () => {
+    const val = input.value.trim();
+    if (!val) { suggestions.innerHTML = ''; return; }
+    suggestions.innerHTML = '';
+    replies.forEach((r, i) => {
+      const el = document.createElement('div');
+      el.className = 'suggestion';
+      el.innerHTML = `<span class="label">${i + 1}.</span><span class="text">${r}</span>`;
+      el.addEventListener('click', () => {
+        input.value = r;
+        suggestions.innerHTML = '';
+        status.textContent = 'Reply selected';
+        status.classList.add('success');
+      });
+      suggestions.appendChild(el);
+    });
+  });
+
+  sendBtn.addEventListener('click', () => {
+    if (!input.value.trim()) {
+      status.textContent = 'Please type a message';
+      status.classList.add('success');
+      return;
+    }
+    status.textContent = 'Sent';
+    status.classList.add('success');
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (input.value.trim()) {
+      input.select();
+      document.execCommand('copy');
+      status.textContent = 'Copied to clipboard';
+      status.classList.add('success');
+    } else {
+      status.textContent = 'Nothing to copy';
+      status.classList.add('success');
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2G Lite Mode</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  main { max-width: 640px; margin: 1rem auto; padding: 0 1rem; }
+  .hero { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  .hero svg { flex: 1; }
+  .hero svg path { fill: none; stroke: #fff; stroke-width: 3; }
+  .hero svg circle { fill: #fff; }
+  .controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .toggle { background: #1a1a2e; color: #fff; border: none; padding: 0.5rem 1rem; font-size: 1rem; cursor: pointer; }
+  .toggle.active { background: #e94560; }
+  .status { font-size: 0.9rem; color: #666; }
+  .status.on { color: #e94560; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn { padding: 0.5rem 1rem; font-size: 0.9rem; cursor: pointer; border: none; border-radius: 4px; }
+  .btn-primary { background: #e94560; color: #fff; }
+  .btn-secondary { background: #333; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .copy-btn { background: #333; color: #fff; }
+  .copy-btn:hover { background: #555; }
+  .copy-input { width: 100%; padding: 0.5rem; font-size: 0.9rem; }
+  .copy-input:focus { outline: 2px solid #e94560; }
+  .empty { text-align: center; color: #999; font-size: 0.9rem; }
+  .success { text-align: center; color: #e94560; font-size: 1rem; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>2G Lite Mode</h1>
+</header>
+<main>
+  <div class="hero">
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="40" fill="#e94560"/>
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="2"/>
+    </svg>
+    <svg viewBox="0 0 100 100">
+      <path d="M10 50 L50 10 L90 50" fill="none" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </div>
+  <div class="controls">
+    <button class="toggle" id="toggleBtn">2G TOGGLE</button>
+    <div class="status" id="status">Reduced images</div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="copyBtn">Copy Status</button>
+    <input type="text" class="copy-input" id="copyInput" placeholder="Status text">
+  </div>
+  <div class="empty" id="emptyState">Ready</div>
+  <div class="success" id="successState">Copied!</div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('toggleBtn');
+  const status = document.getElementById('status');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyInput = document.getElementById('copyInput');
+  const emptyState = document.getElementById('emptyState');
+  const successState = document.getElementById('successState');
+
+  toggleBtn.addEventListener('click', () => {
+    const isActive = toggleBtn.classList.toggle('active');
+    status.textContent = isActive ? '2G ON' : 'Reduced images';
+    status.classList.toggle('on', isActive);
+  });
+
+  copyBtn.addEventListener('click', () => {
+    if (copyInput.value) {
+      copyInput.select();
+      document.execCommand('copy');
+      successState.textContent = 'Copied!';
+      successState.style.display = 'block';
+      emptyState.style.display = 'none';
+      setTimeout(() => { successState.style.display = 'none'; }, 2000);
+    }
+  });
+
+  copyInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') copyBtn.click();
+  });
+});
+</script>
+</body>
+</html>

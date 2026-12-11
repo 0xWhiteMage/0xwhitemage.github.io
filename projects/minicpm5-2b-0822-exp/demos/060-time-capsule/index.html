@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Time Capsule</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: #16213e; margin: 1rem 0; }
+  .hero svg { width: 100%; max-width: 300px; }
+  .form { max-width: 400px; margin: 1rem auto; }
+  .form input, .form textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+  .form button { width: 100%; padding: 0.75rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #4caf50; color: #fff; }
+  .btn-secondary { background: #ff9800; color: #fff; }
+  .status { margin-top: 1rem; font-size: 0.875rem; }
+  .success { color: #4caf50; }
+  .error { color: #f44336; }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Time Capsule</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#4caf50" stroke-width="3"/>
+    <path d="M50 15 Q50 35 65 50" fill="none" stroke="#4caf50" stroke-width="3" stroke-dasharray="4 4"/>
+    <text x="50" y="48" text-anchor="middle" font-size="12" fill="#fff">Preserve</text>
+  </svg>
+</div>
+<main class="form">
+  <label for="letter">Letter to Future</label>
+  <input type="text" id="letter" placeholder="Write your message...">
+  <label for="date">Schedule Date</label>
+  <input type="text" id="date" placeholder="e.g. 2025-12-31">
+  <label for="note">Additional Thoughts</label>
+  <textarea id="note" placeholder="Any additional thoughts..."></textarea>
+  <div class="status" id="status"></div>
+  <button class="btn btn-primary" id="saveBtn">Save Capsule</button>
+  <button class="btn btn-secondary" id="shareBtn">Share</button>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const statusEl = document.getElementById('status');
+  const saveBtn = document.getElementById('saveBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  function showStatus(msg, cls) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status ' + cls;
+  }
+
+  saveBtn.addEventListener('click', () => {
+    const letter = document.getElementById('letter').value.trim();
+    const date = document.getElementById('date').value.trim();
+    const note = document.getElementById('note').value.trim();
+    if (!letter || !date) {
+      showStatus('Please fill in the letter and date fields.', 'error');
+      return;
+    }
+    showStatus('Capsule saved successfully!', 'success');
+    // Simulate a share action by copying text to clipboard
+    navigator.clipboard.writeText(letter + ' ' + date).then(() => {
+      showStatus('Shared with clipboard.', 'success');
+    }).catch(() => {
+      showStatus('Share failed.', 'error');
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText('Time Capsule').then(() => {
+      showStatus('Shared with clipboard.', 'success');
+    }).catch(() => {
+      showStatus('Share failed.', 'error');
+    });
+  });
+});
+</script>
+</body>
+</html>

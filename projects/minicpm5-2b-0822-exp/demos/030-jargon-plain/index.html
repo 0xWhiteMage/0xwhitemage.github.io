@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jargon Plain</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .dictionary { max-width: 640px; margin: 2rem auto; }
+  .dictionary h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .dictionary form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .dictionary textarea { flex: 1; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; min-height: 80px; }
+  .dictionary textarea:focus { outline: 2px solid #4a90e2; }
+  .dictionary button { padding: 0.75rem 1.5rem; background: #4a90e2; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; min-height: 44px; }
+  .dictionary button:hover { background: #3a7bc1; }
+  .dictionary button:disabled { background: #ccc; cursor: not-allowed; }
+  .dictionary .result { margin-top: 1.5rem; padding: 1rem; background: #f0f7ff; border-radius: 6px; min-height: 80px; }
+  .dictionary .result p { font-size: 0.95rem; color: #333; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; }
+  .actions button { padding: 0.75rem 1.5rem; background: #4a90e2; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; min-height: 44px; }
+  .actions button:hover { background: #3a7bc1; }
+  .actions button:disabled { background: #ccc; cursor: not-allowed; }
+  @media (max-width: 600px) { .dictionary form { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jargon Plain</h1>
+  <p>Plain English for technical terms</p>
+</header>
+
+<section class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="#4a90e2"/>
+    <path d="M50 10 L90 90 M90 10 L10 90" stroke="#4a90e2" stroke-width="3" fill="none"/>
+  </svg>
+  <span>Plain Dictionary</span>
+</section>
+
+<main class="dictionary">
+  <h2>Paste jargon, get a plain explanation</h2>
+  <form id="dictForm">
+    <textarea id="inputText" placeholder="Paste jargon here..."></textarea>
+    <button type="submit" id="submitBtn">Explain</button>
+  </form>
+  <div class="result" id="resultBox"></div>
+</main>
+
+<section class="actions">
+  <button id="copyBtn">Copy</button>
+  <button id="shareBtn">Share</button>
+</section>
+
+<script>
+document.getElementById('dictForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const text = document.getElementById('inputText').value.trim();
+  const resultBox = document.getElementById('resultBox');
+  if (!text) {
+    resultBox.textContent = 'Please paste some jargon.';
+    return;
+  }
+  resultBox.textContent = 'Plain explanation: ' + text;
+  document.getElementById('submitBtn').disabled = true;
+  setTimeout(() => {
+    document.getElementById('submitBtn').disabled = false;
+  }, 1500);
+});
+
+document.getElementById('copyBtn').addEventListener('click', function() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Copied!');
+  }).catch(() => {
+    // Fallback for older browsers
+    const textarea = document.getElementById('inputText');
+    textarea.select();
+    document.execCommand('copy');
+    alert('Copied!');
+  });
+});
+
+document.getElementById('shareBtn').addEventListener('click', function() {
+  alert('Share functionality not implemented.');
+});
+</script>
+</body>
+</html>

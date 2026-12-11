@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Finder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; }
+  header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.95rem; opacity: 0.9; }
+  .hero { padding: 2rem 1rem; background: white; border-radius: 12px; margin-bottom: 1.5rem; }
+  .hero h2 { font-size: 1.4rem; margin-bottom: 1rem; }
+  .hero p { color: #555; font-size: 0.95rem; }
+  .search-box { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+  .search-box input { flex: 1; padding: 0.75rem 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+  .search-box input:focus { outline: none; border-color: #4CAF50; }
+  .search-box button { padding: 0.75rem 1.5rem; background: #4CAF50; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .search-box button:hover { background: #45a049; }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .recipe-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
+  .recipe-card:hover { transform: translateY(-4px); }
+  .recipe-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .recipe-card .ingredients { font-size: 0.9rem; color: #666; margin-bottom: 0.75rem; }
+  .recipe-card .instructions { font-size: 0.9rem; color: #555; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .actions button { padding: 0.75rem 1.5rem; background: #4CAF50; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .actions button:hover { background: #45a049; }
+  .actions button.secondary { background: #757575; }
+  .actions button.secondary:hover { background: #6c757d; }
+  .copy-msg { margin-top: 1rem; padding: 0.75rem; background: #e8f5e9; border-radius: 8px; font-size: 0.9rem; }
+  .empty-msg { margin-top: 1.5rem; text-align: center; color: #888; font-size: 0.9rem; }
+  @media (max-width: 600px) { .search-box { flex-direction: column; } .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .recipe-card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Recipe Finder</h1>
+  <p>Bundle of 3 recipes with keyword search and copy</p>
+</header>
+
+<div class="hero">
+  <h2>Browse &amp; Find Recipes</h2>
+  <p>Quick access to 3 bundled recipes. Search by ingredient or keyword.</p>
+</div>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search ingredients or keywords...">
+  <button id="searchBtn">Search</button>
+</div>
+
+<div class="results" id="resultsContainer"></div>
+
+<div class="actions">
+  <button id="copyBtn">Copy to Clipboard</button>
+  <button id="shareBtn">Share Recipe</button>
+</div>
+
+<div class="copy-msg" id="copyMsg"></div>
+<div class="empty-msg" id="emptyMsg"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const resultsContainer = document.getElementById('resultsContainer');
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const copyMsg = document.getElementById('copyMsg');
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  const recipes = [
+    {
+      title: "Spaghetti Carbonara",
+      ingredients: "Spaghetti, eggs, Pecorino Romano, Parmesan, Guanciale, Black pepper",
+      instructions: "Boil pasta. Mix eggs, cheese, and pepper. Toss with hot pasta and guanciale."
+    },
+    {
+      title: "Classic Chocolate Cake",
+      ingredients: "Flour, sugar, cocoa powder, eggs, butter, milk",
+      instructions: "Mix dry ingredients. Add wet ingredients. Bake at 350°F for 30 minutes."
+    },
+    {
+      title: "Greek Salad",
+      ingredients: "Cucumber, tomato, olives, feta cheese, extra virgin olive oil",
+      instructions: "Chop vegetables. Toss with feta and olive oil. Serve chilled."
+    }
+  ];
+
+  function renderResults(searchTerm) {
+    resultsContainer.innerHTML = '';
+    const lowerTerm = searchTerm.toLowerCase();
+    const matches = recipes.filter(r =>
+      r.ingredients.toLowerCase().includes(lowerTerm) ||
+      r.title.toLowerCase().includes(lowerTerm)
+    );
+
+    if (matches.length === 0) {
+      emptyMsg.style.display = 'block';
+      copyMsg.style.display = 'none';
+      return;
+    }
+
+    emptyMsg.style.display = 'none';
+    copyMsg.style.display = 'none';
+
+    matches.forEach(recipe => {
+      const card = document.createElement('div');
+      card.className = 'recipe-card';
+      card.innerHTML = `
+        <h3>${recipe.title}</h3>
+        <div class="ingredients">${recipe.ingredients}</div>
+        <div class="instructions">${recipe.instructions}</div>
+      `;
+      resultsContainer.appendChild(card);
+    });
+  }
+
+  function handleSearch() {
+    const term = searchInput.value.trim();
+    if (term) {
+      renderResults(term);
+    } else {
+      renderResults('');
+    }
+  }
+
+  function handleCopy() {
+    const selected = resultsContainer.querySelector('.recipe-card');
+    if (!selected) {
+      copyMsg.textContent = 'No recipe selected';
+      return;
+    }
+    try {
+      const text = selected.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        copyMsg.textContent = 'Copied to clipboard!';
+        setTimeout(() => copyMsg.style.display = 'none', 2000);
+      }).catch(() => {
+        copyMsg.textContent = 'Use browser clipboard to copy';
+      });
+    } catch (e) {
+      copyMsg.textContent = 'Copy failed';
+    }
+  }
+
+  function handleShare() {
+    const selected = resultsContainer.querySelector('.recipe-card');
+    if (!selected) {
+      alert('Select a recipe to share');
+      return;
+    }
+    const text = selected.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      alert('Recipe shared to clipboard!');
+    }).catch(() => {
+      alert('Use browser clipboard to share');
+    });
+  }
+
+  searchBtn.addEventListener('click', handleSearch);
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleSearch();
+  });
+
+  copyBtn.addEventListener('click', handleCopy);
+  shareBtn.addEventListener('click', handleShare);
+});
+</script>
+</body>
+</html>

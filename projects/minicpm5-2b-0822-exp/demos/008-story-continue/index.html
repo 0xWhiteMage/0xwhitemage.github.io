@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story Continuation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 300px; margin: 1.5rem 0; }
+  .hero svg { width: 100%; max-width: 400px; }
+  .content { max-width: 600px; margin: 0 auto; padding: 1rem; }
+  .prompt { background: #fff; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  .prompt h3 { margin-bottom: 0.5rem; }
+  .prompt p { font-style: italic; }
+  .paragraph { background: #fff; border-left: 4px solid #4a90e2; padding: 1rem; margin-bottom: 1rem; }
+  .paragraph p { font-size: 1rem; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; background: #4a90e2; color: #fff; transition: background 0.2s; }
+  .btn:hover { background: #3a7bb5; }
+  .btn.copy { background: #2ecc71; }
+  .btn.copy:hover { background: #27ae60; }
+  .btn.success { background: #e74c3c; }
+  .btn.success:hover { background: #c0392b; }
+  .status { margin-top: 1rem; font-size: 0.9rem; }
+  .status.success { color: #27ae60; }
+  .status.error { color: #e74c3c; }
+  @media (max-width: 600px) { .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Story Continuation</h1>
+  <p>Excel your narrative</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="150" r="80" fill="none" stroke="#4a90e2" stroke-width="2"/>
+    <path d="M200 80 Q200 100 220 120 Q200 140 180 120 Q200 100 180 80 Z" fill="#4a90e2" opacity="0.6"/>
+    <path d="M200 150 Q200 180 220 210 Q200 240 180 210 Q200 180 180 150 Z" fill="#4a90e2" opacity="0.6"/>
+    <circle cx="200" cy="150" r="40" fill="#4a90e2" opacity="0.3"/>
+    <text x="200" y="160" text-anchor="middle" font-size="14" fill="#333">FANTASY</text>
+  </svg>
+</div>
+
+<div class="content">
+  <div class="prompt">
+    <h3>First Line Prompt</h3>
+    <p>Enter your opening sentence to continue the story.</p>
+  </div>
+
+  <div class="paragraph">
+    <p>The old clocktower began to tick backward, not forward.</p>
+  </div>
+
+  <div class="paragraph">
+    <p>As the minutes reversed, the city's streets turned into frozen rivers.</p>
+  </div>
+
+  <div class="paragraph">
+    <p>Everywhere, the past was trying to pull the present back into it.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn copy" onclick="copyText()">Copy Prompt</button>
+    <button class="btn success" onclick="showSuccess()">Continue</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+function copyText() {
+  const prompt = document.querySelector('.prompt p').textContent;
+  navigator.clipboard.writeText(prompt).then(() => {
+    const btn = document.querySelector('.btn.copy');
+    const status = document.getElementById('status');
+    status.textContent = 'Copied!';
+    status.className = 'status success';
+    setTimeout(() => { status.textContent = ''; status.className = ''; }, 2000);
+  }).catch(() => { alert('Copy failed'); });
+}
+
+function showSuccess() {
+  const status = document.getElementById('status');
+  status.textContent = 'Story continued!';
+  status.className = 'status success';
+}
+</script>
+</body>
+</html>

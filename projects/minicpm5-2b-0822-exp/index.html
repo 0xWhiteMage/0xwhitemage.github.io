@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f0e8" />
+  <title>MiniCPM5 / 2B field notes</title>
+  <meta name="description" content="A lightweight index of 100 tiny mobile proofs built with MiniCPM5 2B." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="assets/hub.css?v=featured-contrast-3" />
+  <meta property="og:title" content="MiniCPM5 / 2B field notes" />
+  <meta property="og:description" content="100 tiny mobile proofs. Previews load only when opened." />
+</head>
+<body>
+  <a class="skip-link" href="#library">Skip to library</a>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="MiniCPM5 field notes home">
+      <span class="brand-mark">2B</span>
+      <span class="brand-copy"><strong>MiniCPM5</strong><small>field notes / 0822</small></span>
+    </a>
+    <div class="header-meta">
+      <span class="status"><i aria-hidden="true"></i> 100 proofs</span>
+      <button class="text-button" type="button" data-open-method>Method</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span> a small-model field guide</p>
+        <h1 id="hero-title">One hundred tiny interfaces, <em>made to be opened.</em></h1>
+        <p class="hero-lede">A catalog of single-file mobile proofs generated with MiniCPM5 2B. Browse the ideas first. Spend the bandwidth only on the build you choose.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" data-scroll-to="library">Browse the library <span aria-hidden="true">↓</span></button>
+          <button class="button button-quiet" type="button" data-open-method>Read the method <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <aside class="hero-art" aria-label="A preview of the catalog">
+        <div class="art-grid" aria-hidden="true"></div>
+        <div class="art-orbit art-orbit-one" aria-hidden="true"></div>
+        <div class="art-orbit art-orbit-two" aria-hidden="true"></div>
+        <div class="art-label"><span>01—100</span><strong>small<br />proofs</strong></div>
+        <div class="art-note">no autoplay<br /><span>no wasted requests</span></div>
+      </aside>
+    </section>
+
+    <section class="stats" aria-label="Catalog statistics">
+      <div class="stat"><strong id="stat-builds">100</strong><span>single-file builds</span></div>
+      <div class="stat"><strong id="stat-zones">—</strong><span>capability zones</span></div>
+      <div class="stat"><strong id="stat-average">—</strong><span id="stat-average-label">runtime smoke average <button class="inline-button" id="load-evidence" type="button">load evidence</button></span></div>
+      <div class="stat"><strong>0</strong><span>preloaded previews</span></div>
+    </section>
+
+    <section class="library" id="library" aria-labelledby="library-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span> the collection</p>
+          <h2 id="library-title">Choose a proof.</h2>
+        </div>
+        <p>Every card is a quiet poster. Select <strong>Preview</strong> when you want to spend the bandwidth on the build itself.</p>
+      </div>
+
+      <div class="toolbar" aria-label="Filter the collection">
+        <label class="search-field">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="sr-only">Search builds</span>
+          <input id="q" type="search" autocomplete="off" placeholder="Search by title, zone, or ID" />
+          <kbd>/</kbd>
+        </label>
+        <label class="select-field">
+          <span class="sr-only">Filter by capability zone</span>
+          <select id="zone"><option value="">All zones</option></select>
+        </label>
+        <label class="select-field">
+          <span class="sr-only">Filter by build depth</span>
+          <select id="depth">
+            <option value="">All depths</option>
+            <option value="FEATURED">Featured</option>
+            <option value="L3">APK-ready</option>
+          </select>
+        </label>
+        <p class="result-count" id="result-count" aria-live="polite">Loading builds…</p>
+      </div>
+
+      <section class="featured" id="featured" aria-labelledby="featured-title" hidden>
+        <div class="subsection-heading"><h3 id="featured-title">Featured picks</h3><span>5 selected / no autoplay</span></div>
+        <div class="featured-grid" id="featured-grid"></div>
+      </section>
+
+      <div class="collection-heading">
+        <h3>All builds</h3>
+        <span id="collection-note">100 proofs / sorted by ID</span>
+      </div>
+      <div class="loading-state" id="loading-state"><span class="loading-dot" aria-hidden="true"></span> Reading the catalog…</div>
+      <div class="demo-grid" id="grid"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <strong>No proof matches that search.</strong>
+        <button class="inline-button" id="clear-filters" type="button">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>MiniCPM5 / 2B field notes</strong><span>100 experiments, one quiet index.</span></p>
+    <div class="footer-links"><button class="text-button" type="button" data-open-method>Method</button><a href="../../index.html">thewhitemage.</a><a href="https://github.com/0xWhiteMage" target="_blank" rel="noreferrer">0xWhiteMage ↗</a><a href="https://x.com/0xWhiteMage" target="_blank" rel="noreferrer">@0xWhiteMage ↗</a></div>
+  </footer>
+
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div><p class="dialog-kicker" id="preview-kicker">Build preview</p><h2 id="preview-title">Select a proof</h2></div>
+        <button class="icon-button" id="close-preview" type="button" aria-label="Close preview">×</button>
+      </div>
+      <div class="preview-viewport" id="preview-viewport">
+        <div class="preview-screen" id="preview-screen"><p class="preview-loading">Choose a proof to begin.</p></div>
+      </div>
+      <div class="dialog-footer">
+        <span id="preview-state">One preview at a time. It unloads when closed.</span>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="method-dialog" id="method-dialog" aria-labelledby="method-title">
+    <div class="method-shell">
+      <div class="dialog-header">
+        <div><p class="dialog-kicker">How the field notes were made</p><h2 id="method-title">A small model, a tight loop.</h2></div>
+        <button class="icon-button" id="close-method" type="button" aria-label="Close method">×</button>
+      </div>
+      <p class="method-lede">The goal is to measure how reliably MiniCPM5 2B can turn focused prompts into small, inspectable mobile UI proofs through a repeatable generation and browser-smoke-test loop. These are proofs and artifacts, not finished products: they are not all fully functional products. A passing record means the artifact survived the documented automated checks; it does not prove semantic correctness, completeness, visual quality, or production readiness.</p>
+      <div class="method-loop" aria-label="The build loop">
+        <div><span>01</span><strong>Prompt</strong><p>One capability, one mobile task.</p></div>
+        <div><span>02</span><strong>Generate</strong><p>One offline-first HTML artifact.</p></div>
+        <div><span>03</span><strong>Audit</strong><p>Load and exercise observable UI.</p></div>
+        <div><span>04</span><strong>Record</strong><p>Tokens, latency, attempts, outcomes.</p></div>
+      </div>
+      <div class="method-facts">
+        <div><span>Model</span><strong>MiniCPM5-2B-0822</strong></div>
+        <div><span>Format</span><strong>360px portrait / single file</strong></div>
+        <div><span>Evidence</span><strong>100 build records</strong></div>
+      </div>
+      <div class="method-footer">
+        <p>Built by <a href="https://github.com/0xWhiteMage" target="_blank" rel="noreferrer">0xWhiteMage</a> · <a href="https://x.com/0xWhiteMage" target="_blank" rel="noreferrer">follow on X</a></p>
+        <div><a class="button button-quiet" href="docs/METHOD.md">Full method ↗</a><button class="button button-primary" id="close-method-inline" type="button">Close</button></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="logs-dialog" id="logs-dialog" aria-labelledby="logs-title">
+    <div class="logs-shell">
+      <div class="dialog-header">
+        <div><p class="dialog-kicker" id="logs-kicker">Build evidence</p><h2 id="logs-title">Logs</h2></div>
+        <button class="icon-button" id="close-logs" type="button" aria-label="Close logs">×</button>
+      </div>
+      <div class="logs-content" id="logs-content"><p class="preview-loading">Load a build log to inspect its evidence.</p></div>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">This catalog needs JavaScript to load its build index. Open a demo folder directly from the repository instead.</p></noscript>
+  <script src="assets/hub.js" defer></script>
+</body>
+</html>

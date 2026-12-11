@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Offline Notes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 120px; background: #16213e; margin-bottom: 1rem; }
+  .hero svg { width: 80px; height: 80px; }
+  .container { max-width: 360px; margin: 0 auto; }
+  .note-input { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+  .note-input:focus { outline: 2px solid #4a90e2; }
+  .note-list { list-style: none; }
+  .note-item { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.75rem; margin-bottom: 0.5rem; }
+  .note-item .id { font-size: 0.75rem; color: #888; }
+  .note-item .title { font-weight: bold; margin-bottom: 0.25rem; }
+  .note-item .text { font-size: 0.9rem; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn { padding: 0.5rem 1rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+  .btn-primary { background: #4a90e2; color: #fff; }
+  .btn-secondary { background: #e0e0e0; color: #333; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .empty-state { text-align: center; padding: 2rem; color: #888; }
+  .success { color: #2e7d32; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Offline Notes</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+  </svg>
+</div>
+<div class="container">
+  <textarea class="note-input" id="noteInput" placeholder="Write your note here..."></textarea>
+  <button class="btn btn-primary" id="addBtn">Add Note</button>
+  <ul class="note-list" id="noteList"></ul>
+  <div class="actions">
+    <button class="btn btn-secondary" id="copyBtn">Copy to Clipboard</button>
+    <button class="btn btn-secondary" id="shareBtn">Share Notes</button>
+  </div>
+  <div class="empty-state" id="emptyState">No notes yet. Add one to get started.</div>
+</div>
+<script>document.addEventListener('DOMContentLoaded', () => {
+  const noteInput = document.getElementById('noteInput');
+  const addBtn = document.getElementById('addBtn');
+  const noteList = document.getElementById('noteList');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const emptyState = document.getElementById('emptyState');
+
+  const NOTES_KEY = 'offlineNotes';
+  let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+
+  function saveNotes() {
+    localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+  }
+
+  function renderNotes() {
+    noteList.innerHTML = '';
+    notes.forEach((note, index) => {
+      const li = document.createElement('li');
+      li.className = 'note-item';
+      li.innerHTML = `<span class="id">#${index}</span><div class="title">${note.title || 'Untitled'}</div><div class="text">${note.text}</div><button class="edit-btn" data-title="${note.title || 'Untitled'}" data-text="${note.text}">Edit</button>`;
+      noteList.appendChild(li);
+    });
+    if (notes.length === 0) {
+      emptyState.style.display = 'block';
+      noteList.style.display = 'none';
+    } else {
+      emptyState.style.display = 'none';
+      noteList.style.display = 'block';
+    }
+  }
+
+  function addNote() {
+    const text = noteInput.value.trim();
+    if (!text) return;
+    notes.push({ id: Date.now(), title: noteInput.value.trim(), text });
+    noteInput.value = '';
+    saveNotes();
+    renderNotes();
+  }
+
+  function editNote() {
+    const li = event.target.closest('.note-item');
+    if (!li) return;
+    const editBtn = li.querySelector('.edit-btn');
+    if (!editBtn) return;
+    const title = editBtn.dataset.title || '';
+    const text = editBtn.dataset.text || '';
+    noteInput.value = title;
+    noteInput.dispatchEvent(new Event('input'));
+    saveNotes();
+    renderNotes();
+  }
+
+  function deleteNote() {
+    if (confirm('Delete this note?')) {
+      const li = event.target.closest('.note-item');
+      if (!li) return;
+      const id = parseInt(li.querySelector('.id').textContent);
+      notes = notes.filter(n => n.id !== id);
+      saveNotes();
+      renderNotes();
+    }
+  }
+
+  function copyToClipboard() {
+    const text = noteInput.value.trim();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 0);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, 0);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+  }
+
+  function shareNote() {
+    alert('Share notes would go here.');
+  }
+
+  addBtn.addEventListener('click', addNote);
+  copyBtn.addEventListener('click', copyToClipboard);
+  shareBtn.addEventListener('click', shareNote);
+  noteList.addEventListener('click', editNote);
+});</script>
+</body>
+</html>

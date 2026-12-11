@@ -21,6 +21,10 @@ from repo `0xWhiteMage/0xwhitemage.github.io` (branch `main`, root).
   artwork is black-and-white). No hue accents.
 - Work rows link to local feature pages in `work/`; feature pages use the
   shared template (back link, h1, lede, meta dl, article sections, footer, dock).
+- Standalone exhibits live in `projects/<slug>/` as self-contained Pages
+  microsites. Keep project assets inside the project folder, link back to site
+  chrome with `../../assets/`, and point `work/` feature pages at the project
+  path rather than external Pages URLs.
 - Contribution pages present each PR in a `.pr` block: h3 title, `.pr-line`
   (#N link + dates + `.pr-status` pill — `is-merged` for merged), prose.
 - **Quant page standard** (apply to every quantisation feature page):

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palette Mixer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .swatch { width: 80px; height: 80px; border-radius: 12px; border: 3px solid; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: border-color 0.3s; }
+  .swatch:hover { transform: scale(1.1); }
+  .mix-btn { width: 120px; height: 120px; border-radius: 50%; background: #4CAF50; color: #fff; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+  .mix-btn:hover { background: #45a049; }
+  .copy-btn { width: 140px; height: 140px; border-radius: 50%; background: #2196F3; color: #fff; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+  .copy-btn:hover { background: #0b7dda; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+  .actions button { flex: 1; padding: 0.75rem 1rem; font-size: 0.9rem; cursor: pointer; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+  .actions button:hover { background: #f0f0f0; }
+  .actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result { margin-top: 1.5rem; padding: 1rem; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .result h3 { margin-bottom: 0.5rem; }
+  .hex-input { width: 100%; padding: 0.5rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 4px; }
+  .hex-input:focus { outline: none; border-color: #2196F3; }
+  .status { font-size: 0.9rem; margin-top: 0.5rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  .status.info { color: #1565c0; }
+  @media (max-width: 600px) { .hero { flex-direction: column; align-items: center; } .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .swatch, .mix-btn, .copy-btn { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Palette Mixer</h1>
+  <p>3 swatches + mix to copy HEX</p>
+</header>
+
+<div class="hero">
+  <div class="swatch" id="swatch1" style="background: #FF6B6B;"></div>
+  <div class="swatch" id="swatch2" style="background: #4ECDC4;"></div>
+  <div class="swatch" id="swatch3" style="background: #45B7D1;"></div>
+  <button class="mix-btn" id="mixBtn">Mix</button>
+  <button class="copy-btn" id="copyBtn">Copy</button>
+</div>
+
+<div class="actions">
+  <button id="resetBtn">Reset</button>
+  <button id="shareBtn">Share</button>
+</div>
+
+<div class="result">
+  <h3>Mixed HEX</h3>
+  <input type="text" class="hex-input" id="hexInput" placeholder="Enter HEX">
+  <button id="copyResultBtn" class="copy-btn" disabled>Copy</button>
+  <div class="status" id="status">Ready</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const swatches = document.querySelectorAll('.swatch');
+  const mixBtn = document.getElementById('mixBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const hexInput = document.getElementById('hexInput');
+  const copyResultBtn = document.getElementById('copyResultBtn');
+  const status = document.getElementById('status');
+
+  const colors = Array.from(swatches).map(swatch => swatch.style.backgroundColor);
+
+  function getHex(color) {
+    const r = parseInt(color.slice(1,3), 16);
+    const g = parseInt(color.slice(3,5), 16);
+    const b = parseInt(color.slice(5,7), 16);
+    return `#${r.toString(16)}${g.toString(16)}${b.toString(16)}`;
+  }
+
+  function mixColors(colors, weight = 0.5) {
+    let result = '#000000';
+    for (let i = 0; i < colors.length; i++) {
+      const weightVal = weight * (i / (colors.length - 1));
+      const r1 = parseInt(colors[i].slice(1,3), 16);
+      const g1 = parseInt(colors[i].slice(3,5), 16);
+      const b1 = parseInt(colors[i].slice(5,7), 16);
+      const r2 = parseInt(result.slice(1,3), 16);
+      const g2 = parseInt(result.slice(3,5), 16);
+      const b2 = parseInt(result.slice(5,7), 16);
+      const r = Math.round(r1 + weightVal * (r2 - r1));
+      const g = Math.round(g1 + weightVal * (g2 - g1));
+      const b = Math.round(b1 + weightVal * (b2 - b1));
+      result = `#${r.toString(16)}${g.toString(16)}${b.toString(16)}`;
+    }
+    return result;
+  }
+
+  function setSwatchColor(id, hex) {
+    const swatch = document.getElementById(id);
+    swatch.style.backgroundColor = hex;
+  }
+
+  function resetAll() {
+    colors.forEach((color, i) => {
+      const hex = getHex(color);
+      setSwatchColor(`swatch${i+1}`, hex);
+    });
+    hexInput.value = '';
+    copyResultBtn.disabled = true;
+    status.textContent = 'Ready';
+    status.className = 'status';
+  }
+
+  mixBtn.addEventListener('click', () => {
+    const mixedHex = mixColors(colors);
+    hexInput.value = mixedHex;
+    copyResultBtn.disabled = false;
+    status.textContent = 'Mixed';
+    status.className = 'status success';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const mixedHex = mixColors(colors);
+    navigator.clipboard.writeText(mixedHex).then(() => {
+      status.textContent = 'Copied';
+      status.className = 'status success';
+    }).catch(() => {
+      status.textContent = 'Copy failed';
+      status.className = 'status error';
+    });
+  });
+
+  resetBtn.addEventListener('click', resetAll);
+
+  shareBtn.addEventListener('click', () => {
+    const mixedHex = mixColors(colors);
+    navigator.clipboard.writeText(mixedHex).then(() => {
+      status.textContent = 'Shared';
+      status.className = 'status success';
+    }).catch(() => {
+      status.textContent = 'Share failed';
+      status.className = 'status error';
+    });
+  });
+
+  copyResultBtn.addEventListener('click', () => {
+    if (hexInput.value) {
+      navigator.clipboard.writeText(hexInput.value).then(() => {
+        status.textContent = 'Copied';
+        status.className = 'status success';
+      }).catch(() => {
+        status.textContent = 'Copy failed';
+        status.className = 'status error';
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

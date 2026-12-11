@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Veg Filter</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { background: #1a1a2e; color: #fff; padding: 1.5rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .container { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .hero { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+  .hero svg { width: 48px; height: 48px; }
+  .hero svg path { fill: none; stroke: #fff; stroke-width: 2; }
+  .filter-section { background: #fff; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .filter-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .filter-section input, .filter-section textarea { width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 4px; font-size: 1rem; }
+  .filter-section textarea { min-height: 120px; }
+  .filter-section .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  .btn-primary { background: #1a1a2e; color: #fff; }
+  .btn-primary:hover { background: #16213e; }
+  .btn-secondary { background: #e0e0e0; color: #333; }
+  .btn-secondary:hover { background: #d0d0d0; }
+  .btn-copy { background: #2ecc71; color: #fff; }
+  .btn-copy:hover { background: #27ae60; }
+  .items { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+  .item { background: #fff; border: 2px solid #ddd; border-radius: 4px; padding: 0.75rem; min-width: 120px; text-align: center; }
+  .item.veg { border-color: #2ecc71; }
+  .item.veg:hover { border-color: #27ae60; }
+  .item.non-veg { border-color: #e74c3c; }
+  .item.non-veg:hover { border-color: #c0392b; }
+  .empty-state { text-align: center; padding: 2rem; color: #999; }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; }
+  .success-state { text-align: center; padding: 2rem; color: #27ae60; }
+  .success-state svg { width: 48px; height: 48px; margin-bottom: 1rem; }
+  .footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #999; }
+  @media (max-width: 480px) { .container { margin: 1rem; } .btn { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Menu Veg Filter</h1>
+  <p>Paste menu items and filter by vegetable</p>
+</header>
+<div class="container">
+  <div class="hero">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09L13.5 9.21l-7.5 5.07C5.87 14.09 4 12.83 4 12 4 9.19 5.91 8.54 7.5 8.5c1.74 0 3.41.81 4.5 2.09L13.5 13.42 7.5 15.55c-1.75 1.32-3.45 1.73-4.5 2.09 1.74 0 3.41-.81 4.5-2.09L12 6.81l8.5 5.75z"/></path>
+  </svg>
+  <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><circle cx="12" cy="12" r="3"/></svg>
+</div>
+
+  <div class="filter-section">
+    <h2>Paste Menu Items</h2>
+    <input type="text" id="menuInput" placeholder="Paste menu items (one per line)">
+    <textarea id="menuTextarea" placeholder="Or paste directly here"></textarea>
+    <div class="actions">
+      <button class="btn btn-primary" id="filterBtn">Filter</button>
+      <button class="btn btn-secondary" id="copyBtn">Copy</button>
+    </div>
+  </div>
+
+  <div class="items" id="itemsContainer"></div>
+
+  <div class="empty-state" id="emptyState">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></path>
+    <p>No items to display yet.</p>
+  </div>
+
+  <div class="success-state" id="successState">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></path>
+    <p>Filter complete. Items highlighted.</p>
+  </div>
+</div>
+<footer>
+  <p>Menu Veg Filter v1.0</p>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filterBtn = document.getElementById('filterBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const itemsContainer = document.getElementById('itemsContainer');
+  const emptyState = document.getElementById('emptyState');
+  const successState = document.getElementById('successState');
+  const menuInput = document.getElementById('menuInput');
+  const menuTextarea = document.getElementById('menuTextarea');
+
+  function renderItems(items) {
+    itemsContainer.innerHTML = '';
+    items.forEach((item, index) => {
+      const div = document.createElement('div');
+      div.className = 'item ' + (item.veg ? 'veg' : 'non-veg');
+      div.textContent = item.text;
+      itemsContainer.appendChild(div);
+    });
+  }
+
+  function filterItems(items) {
+    const vegItems = items.filter(i => i.veg);
+    const nonVegItems = items.filter(i => !i.veg);
+    renderItems(vegItems);
+    renderItems(nonVegItems);
+  }
+
+  function copyItems() {
+    const items = Array.from(document.querySelectorAll('.item'));
+    const text = items.map(i => i.textContent).join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+    }).catch(() => {
+      alert('Copy failed. Use Ctrl+C to copy manually.');
+    });
+  }
+
+  filterBtn.addEventListener('click', () => {
+    const input = menuInput.value.trim();
+    const textarea = menuTextarea.value.trim();
+    const items = [];
+    if (input) items.push({ text: input, veg: true });
+    if (textarea) items.push({ text: textarea, veg: true });
+
+    if (items.length === 0) {
+      emptyState.style.display = 'block';
+      successState.style.display = 'none';
+      return;
+    }
+
+    renderItems(items);
+    filterItems(items);
+    emptyState.style.display = 'none';
+    successState.style.display = 'none';
+  });
+
+  copyBtn.addEventListener('click', copyItems);
+
+  menuInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') filterBtn.click();
+  });
+
+  menuTextarea.addEventListener('keydown', e => {
+    if (e.key === 'Enter') filterBtn.click();
+  });
+});
+</script>
+</body>
+</html>

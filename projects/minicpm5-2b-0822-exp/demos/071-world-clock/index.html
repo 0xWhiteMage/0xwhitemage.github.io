@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Clock</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 200px; margin: 1rem 0; }
+  .hero svg { width: 100%; max-width: 400px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1rem 0; }
+  .zone { background: #fff; border-radius: 8px; padding: 1rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .zone .label { font-size: 0.8rem; color: #888; }
+  .zone .time { font-size: 1.2rem; font-weight: 700; margin-top: 0.25rem; }
+  .zone .desc { font-size: 0.7rem; color: #aaa; margin-top: 0.25rem; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: #007bff; color: #fff; }
+  .btn-primary:hover { background: #0056b3; }
+  .btn-secondary { background: #6c757d; color: #fff; }
+  .btn-secondary:hover { background: #5a6268; }
+  .status { margin-top: 1rem; font-size: 0.9rem; }
+  .status .copy-hint { color: #666; }
+  .status .copy-success { color: #28a745; }
+  .status .copy-error { color: #dc3545; }
+  .copy-input { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; }
+  .copy-input:focus { outline: none; border-color: #007bff; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>World Clock</h1>
+  <p>Excel-style global time tracking</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="100" r="80" fill="none" stroke="#007bff" stroke-width="2"/>
+    <circle cx="200" cy="100" r="50" fill="none" stroke="#28a745" stroke-width="2"/>
+    <text x="200" y="105" text-anchor="middle" font-size="18" font-family="sans-serif" fill="#333">Global Time</text>
+  </svg>
+</div>
+
+<div class="grid">
+  <div class="zone">
+    <div class="label">UTC</div>
+    <div class="time" id="utc-time">12:00 AM</div>
+    <div class="desc">Coordinated Universal Time</div>
+  </div>
+  <div class="zone">
+    <div class="label">New York</div>
+    <div class="time" id="nyc-time">12:00 AM</div>
+    <div class="desc">Eastern Time (ET)</div>
+  </div>
+  <div class="zone">
+    <div class="label">London</div>
+    <div class="time" id="london-time">12:00 AM</div>
+    <div class="desc">Greenwich Mean Time</div>
+  </div>
+  <div class="zone">
+    <div class="label">Tokyo</div>
+    <div class="time" id="tokyo-time">12:00 PM</div>
+    <div class="desc">Japan Standard Time</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="copyBtn">Copy Time</button>
+  <button class="btn btn-secondary" id="shareBtn">Share</button>
+</div>
+
+<div class="status">
+  <div class="copy-hint" id="copyHint">Click "Copy Time" to copy the current UTC time.</div>
+  <div class="copy-success" id="copySuccess">Time copied successfully!</div>
+  <div class="copy-error" id="copyError">Failed to copy time.</div>
+</div>
+
+<script>const zones = [
+  { key: 'utc', label: 'UTC', time: '12:00 AM', desc: 'Coordinated Universal Time' },
+  { key: 'nyc', label: 'New York', time: '12:00 AM', desc: 'Eastern Time (ET)' },
+  { key: 'london', label: 'London', time: '12:00 AM', desc: 'Greenwich Mean Time' },
+  { key: 'tokyo', label: 'Tokyo', time: '12:00 PM', desc: 'Japan Standard Time' }
+];
+
+const timezones = [
+  { key: 'utc', label: 'UTC', offset: 0 },
+  { key: 'nyc', label: 'New York', offset: -5 },
+  { key: 'london', label: 'London', offset: 0 },
+  { key: 'tokyo', label: 'Tokyo', offset: 9 }
+];
+
+function formatTime(offsetMinutes) {
+  const base = new Date();
+  base.setHours(base.getHours() + offsetMinutes);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(base.getHours())}:${pad(base.getMinutes())} ${base.getHours() < 12 ? 'AM' : 'PM'}`;
+}
+
+function updateZones() {
+  zones.forEach(zone => {
+    const offset = timezones.find(tz => tz.key === zone.key)?.offset ?? 0;
+    zone.time = formatTime(offset);
+  });
+}
+
+function copyTime() {
+  const utcTime = document.getElementById('utc-time').textContent;
+  const input = document.getElementById('copyInput');
+  if (input) {
+    navigator.clipboard.writeText(utcTime).then(() => {
+      document.getElementById('copyHint').textContent = 'Time copied successfully!';
+      document.getElementById('copySuccess').textContent = 'Time copied successfully!';
+      document.getElementById('copyError').textContent = '';
+    }).catch(() => {
+      document.getElementById('copyHint').textContent = 'Failed to copy time.';
+      document.getElementById('copyError').textContent = 'Failed to copy time.';
+    });
+  } else {
+    document.getElementById('copyHint').textContent = 'No input element found for copying.';
+    document.getElementById('copyError').textContent = 'Failed to copy time.';
+  }
+}
+
+document.getElementById('copyBtn').addEventListener('click', copyTime);
+document.getElementById('shareBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText('World Clock').then(() => {
+    document.getElementById('copyHint').textContent = 'Time copied successfully!';
+    document.getElementById('copySuccess').textContent = 'Time copied successfully!';
+    document.getElementById('copyError').textContent = '';
+  }).catch(() => {
+    document.getElementById('copyHint').textContent = 'Failed to copy time.';
+    document.getElementById('copyError').textContent = 'Failed to copy time.';
+  });
+});
+
+updateZones();</script>
+</body>
+</html>

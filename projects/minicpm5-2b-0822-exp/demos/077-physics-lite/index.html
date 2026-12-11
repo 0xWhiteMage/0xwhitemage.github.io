@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe AI</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f0f1a; color: #e0e0e0; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  header { text-align: center; background: #1a1a2e; padding: 1.5rem 1rem; border-radius: 8px; width: 340px; max-width: 90vw; }
+  header h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #888; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: 280px; }
+  .cell { aspect-ratio: 1; background: #2a2a4a; border: 2px solid #4a4a6a; border-radius: 8px; cursor: grab; transition: background 0.2s; }
+  .cell:hover { background: #3a3a6a; }
+  .cell:active { cursor: pointer; }
+  .cell.o { background: #1a1a1a; }
+  .cell.x { background: #4a4a4a; }
+  .cell.result { cursor: default; }
+  .actions { margin-top: 1.5rem; }
+  .btn { background: #4a4a6a; color: #fff; border: none; padding: 0.8rem 1.2rem; border-radius: 6px; cursor: pointer; font-size: 1rem; min-height: 44px; }
+  .btn:disabled { background: #666; cursor: not-allowed; }
+  .btn:hover { background: #5a5a8a; }
+  .status { font-size: 0.9rem; margin-top: 0.5rem; }
+  .copy-hint { font-size: 0.8rem; color: #555; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tic-Tac-Toe AI</h1>
+  <p>Excel Minimax AI</p>
+</header>
+<div class="grid" id="grid">
+  <div class="cell" data-index="0" data-player="X">X</div>
+  <div class="cell" data-index="1" data-player="X">X</div>
+  <div class="cell" data-index="2" data-player="X">X</div>
+  <div class="cell" data-index="0" data-player="O">O</div>
+  <div class="cell" data-index="1" data-player="O">O</div>
+  <div class="cell" data-index="2" data-player="O">O</div>
+  <div class="cell" data-index="0" data-player="X">X</div>
+  <div class="cell" data-index="1" data-player="X">X</div>
+  <div class="cell" data-index="2" data-player="X">X</div>
+</div>
+<div class="actions">
+  <button class="btn resetBtn" id="resetBtn">Reset Game</button>
+  <button class="btn copyBtn" id="copyBtn">Copy AI Strategy</button>
+</div>
+<div class="status">Click a cell to play.</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.getElementById('grid');
+  const resetBtn = document.getElementById('resetBtn');
+  const copyBtn = document.getElementById('copyBtn');
+
+  const cells = grid.querySelectorAll('.cell');
+  let isXturn = true;
+  let history = [];
+
+  function renderBoard() {
+    cells.forEach((cell, i) => {
+      cell.innerHTML = '';
+      cell.classList.remove('o', 'x', 'result');
+      if (history.length > 0 && history[history.length - 1][i]) {
+        cell.classList.add(history[history.length - 1][i] ? 'o' : 'x');
+      }
+    });
+  }
+
+  function player() {
+    return isXturn ? 'X' : 'O';
+  }
+
+  function makeMove(index) {
+    if (index < 0 || index > 8) return false;
+    const cell = document.querySelector(`.cell[data-index='${index}']`);
+    if (cell.classList.contains('result')) return false;
+    cell.classList.remove('o', 'x');
+    cell.classList.add(isXturn ? 'x' : 'o');
+    isXturn = !isXturn;
+    history.push([...Array(9).fill(null).map((_, i) => i === index ? player() : null)]);
+    renderBoard();
+    checkWinner();
+    return true;
+  }
+
+  function checkWinner() {
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (const line of lines) {
+      if (cells[line[0]].classList.contains('o') && cells[line[1]].classList.contains('o') && cells[line[2]].classList.contains('o')) {
+        isXturn = false;
+        return true;
+      }
+      if (cells[line[0]].classList.contains('x') && cells[line[1]].classList.contains('x') && cells[line[2]].classList.contains('x')) {
+        isXturn = true;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function bestMove(empty, player) {
+    let bestScore = -Infinity;
+    let bestMove = null;
+    for (let i = 0; i < 9; i++) {
+      if (empty[i]) {
+        empty[i] = null;
+        const sim = { empty, player };
+        simulate(sim);
+        empty[i] = cells[empty.index].classList.contains('o') ? 'o' : 'x';
+        simulate(sim);
+        empty[i] = null;
+        if (sim.score > bestScore) {
+          bestScore = sim.score;
+          bestMove = i;
+        }
+      }
+    }
+    return bestMove;
+  }
+
+  function simulate(s) {
+    s.score = 0;
+    s.history = [];
+    s.player = s.player === 'X' ? 'X' : 'O';
+    let empty = Array(9).fill(null).map((_, i) => i === s.index ? i : null);
+    while (!checkWinner(s) && s.player !== 'O') {
+      const bm = bestMove(empty, s.player);
+      if (bm === null) break;
+      empty[bm] = s.player;
+      s.history.push([...Array(9).fill(null).map((_, i) => i === bm ? s.player : null)]);
+      s.player = s.player === 'X' ? 'O' : 'X';
+    }
+  }
+
+  function makeAIGo() {
+    const empty = Array(9).fill(null).map((_, i) => i === history[history.length - 1][i] ? i : null);
+    if (empty.length === 0) return;
+    const bm = bestMove(empty, isXturn ? 'X' : 'O');
+    if (bm !== null) {
+      empty[bm] = isXturn ? 'X' : 'O';
+      history.push([...Array(9).fill(null).map((_, i) => i === bm ? isXturn ? 'X' : 'O' : null)]);
+      isXturn = !isXturn;
+      renderBoard();
+    }
+  }
+
+  function copyStrategy() {
+    const text = "AI Strategy: Minimax with 3x3 grid. X goes first. O plays second. AI tries to force a win or draw.";
+    const txt = document.createElement('textarea');
+    txt.value = text;
+    document.body.appendChild(txt);
+    txt.select();
+    document.execCommand('copy');
+    alert('Copied!');
+  }
+
+  cells.forEach(cell => {
+    cell.addEventListener('click', () => {
+      const index = parseInt(cell.dataset.index);
+      makeMove(index);
+    });
+  });
+
+  resetBtn.addEventListener('click', () => {
+    isXturn = true;
+    history = [];
+    renderBoard();
+    grid.querySelectorAll('.cell').forEach(c => c.classList.remove('o', 'x'));
+  });
+
+  copyBtn.addEventListener('click', copyStrategy);
+
+  setTimeout(() => {
+    makeAIGo();
+  }, 500);
+});
+</script>
+</body>
+</html>

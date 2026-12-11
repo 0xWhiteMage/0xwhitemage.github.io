@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Kiosk Menu</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .menu { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 1rem; max-width: 360px; }
+  .menu h2 { margin-bottom: 1rem; }
+  .menu-item { display: flex; align-items: center; padding: 0.75rem; border-bottom: 1px solid #eee; cursor: pointer; }
+  .menu-item:last-child { border-bottom: none; }
+  .menu-item:hover { background: #f0f0f0; }
+  .menu-item .select { width: 44px; height: 44px; }
+  .menu-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1a1a2e; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #1a1a2e; color: #fff; }
+  .btn-secondary { background: #6c757d; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 1rem; font-size: 0.875rem; }
+  .status p { color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kiosk Menu</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="50" fill="none" stroke="#1a1a2e" stroke-width="3"/>
+    <path d="M60 20 L60 100 M20 60 L100 60" stroke="#1a1a2e" stroke-width="3" stroke-dasharray="4 4"/>
+  </svg>
+  <svg viewBox="0 0 120 120">
+    <path d="M20 60 L100 60" stroke="#1a1a2e" stroke-width="3" fill="none"/>
+    <circle cx="60" cy="60" r="40" fill="none" stroke="#1a1a2e" stroke-width="3"/>
+  </svg>
+</div>
+<div class="menu">
+  <h2>Select a Kiosk Item</h2>
+  <div class="menu-item">
+    <input type="checkbox" class="select" id="item1">
+    <label for="item1">Item 1</label>
+  </div>
+  <div class="menu-item">
+    <input type="checkbox" class="select" id="item2">
+    <label for="item2">Item 2</label>
+  </div>
+  <div class="menu-item">
+    <input type="checkbox" class="select" id="item3">
+    <label for="item3">Item 3</label>
+  </div>
+  <div class="menu-item">
+    <input type="checkbox" class="select" id="item4">
+    <label for="item4">Item 4</label>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn btn-primary" id="copyBtn">Copy Link</button>
+  <button class="btn btn-secondary" id="shareBtn">Share</button>
+</div>
+<div class="status">
+  <p id="statusMsg">Ready to select an item.</p>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const items = document.querySelectorAll('.menu-item');
+  const statusMsg = document.getElementById('statusMsg');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      item.classList.toggle('selected');
+      statusMsg.textContent = item.querySelector('label').textContent + ' selected.';
+    });
+  });
+
+  copyBtn.addEventListener('click', () => {
+    copyBtn.textContent = 'Copied!';
+    setTimeout(() => { copyBtn.textContent = 'Copy Link'; }, 2000);
+  });
+
+  shareBtn.addEventListener('click', () => {
+    shareBtn.textContent = 'Shared!';
+    setTimeout(() => { shareBtn.textContent = 'Share'; }, 2000);
+  });
+});
+</script>
+</body>
+</html>

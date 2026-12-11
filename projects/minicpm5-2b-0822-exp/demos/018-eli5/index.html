@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>ELI5</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: #16213e; margin: 1rem 0; }
+  .hero svg { width: 100%; max-width: 300px; }
+  .container { max-width: 360px; margin: 0 auto; padding: 1rem; }
+  textarea { width: 100%; height: 120px; padding: 0.5rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; }
+  .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+  button { padding: 0.5rem 1rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; background: #fff; }
+  button:hover { background: #e0e0e0; }
+  button:active { transform: scale(0.98); }
+  .difficulty-btn { flex: 1; min-width: 80px; }
+  .difficulty-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 1rem; font-size: 0.9rem; color: #666; }
+  .copy-msg { margin-top: 0.5rem; font-size: 0.8rem; color: #888; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ELI5</h1>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#4fc3f7" stroke-width="2"/>
+    <path d="M50 15 L75 50 L50 85 Z" fill="#4fc3f7"/>
+    <path d="M50 85 L25 50 L50 15 Z" fill="#4fc3f7"/>
+  </svg>
+</div>
+<div class="container">
+  <textarea id="input" placeholder="Type or paste your text here..."></textarea>
+  <div class="buttons">
+    <button type="submit" class="difficulty-btn" data-difficulty="easy">Easy</button>
+    <button type="submit" class="difficulty-btn" data-difficulty="medium">Medium</button>
+    <button type="submit" class="difficulty-btn" data-difficulty="hard">Hard</button>
+    <button type="submit" id="simplifyBtn">Simplify</button>
+    <button type="submit" id="copyBtn">Copy</button>
+  </div>
+  <div class="status" id="status">Ready</div>
+  <div class="copy-msg" id="copyMsg"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('input');
+  const status = document.getElementById('status');
+  const simplifyBtn = document.getElementById('simplifyBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const copyMsg = document.getElementById('copyMsg');
+
+  input.addEventListener('input', () => {
+    status.textContent = 'Paste or type to begin.';
+  });
+
+  simplifyBtn.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) { status.textContent = 'Empty text.'; return; }
+    input.value = text.toLowerCase().replace(/\s+/g, ' ').slice(0, 20);
+    status.textContent = 'Simplified.';
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) { status.textContent = 'Nothing to copy.'; return; }
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = 'Copied!';
+      copyMsg.textContent = 'Text copied to clipboard.';
+    }).catch(() => {
+      status.textContent = 'Copy failed.';
+    });
+  });
+
+  document.querySelectorAll('.difficulty-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.dataset.difficulty;
+      document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+});
+</script>
+</body>
+</html>

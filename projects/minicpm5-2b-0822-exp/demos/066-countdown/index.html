@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build 066: Countdown Lineup</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.95rem; color: #666; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 300px; margin: 1.5rem 0; }
+  .hero svg { width: 100%; max-width: 600px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1rem; }
+  .card { background: #fff; border-radius: 8px; padding: 1.5rem; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: transform 0.2s; }
+  .card:hover { transform: translateY(-4px); }
+  .card .num { font-size: 2rem; font-weight: 700; }
+  .card .name { font-size: 0.9rem; margin-top: 0.5rem; }
+  .card .time { font-size: 0.8rem; color: #666; }
+  .alarm { background: #e8f5e9; border-radius: 8px; padding: 1rem; text-align: center; margin-top: 1rem; }
+  .alarm h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .alarm p { font-size: 0.9rem; color: #555; }
+  .actions { display: flex; gap: 1rem; justify-content: center; padding: 1rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-size: 0.9rem; cursor: pointer; transition: background 0.2s; }
+  .btn-primary { background: #1976c2; color: #fff; }
+  .btn-primary:hover { background: #1565c0; }
+  .btn-secondary { background: #fff; color: #333; border: 1px solid #ddd; }
+  .btn-secondary:hover { background: #f0f0f0; }
+  .status { font-size: 0.9rem; margin-top: 1rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Build 066: Countdown Lineup</h1>
+  <p>Excel-style countdown timer with lineup grid and alarm</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="150" r="80" fill="none" stroke="#1976c2" stroke-width="3"/>
+    <circle cx="200" cy="150" r="50" fill="none" stroke="#1976c2" stroke-width="2" stroke-dasharray="4 4"/>
+    <text x="200" y="160" text-anchor="middle" font-size="20" font-weight="bold" fill="#1976c2">COUNTDOWN</text>
+    <text x="200" y="175" text-anchor="middle" font-size="14" fill="#666">EXCEL STYLE</text>
+  </svg>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="num">1</div>
+    <div class="name">Start</div>
+    <div class="time">00:00:00</div>
+  </div>
+  <div class="card">
+    <div class="num">2</div>
+    <div class="name">Lineup</div>
+    <div class="time">00:00:00</div>
+  </div>
+  <div class="card">
+    <div class="num">3</div>
+    <div class="name">Alarm</div>
+    <div class="time">00:00:00</div>
+  </div>
+</div>
+
+<div class="alarm">
+  <h3>ALARM</h3>
+  <p>Your countdown is ready</p>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="startBtn">Start Countdown</button>
+  <button class="btn btn-secondary" id="resetBtn">Reset</button>
+  <button class="btn btn-secondary" id="copyBtn">Copy Lineup</button>
+</div>
+
+<div class="status" id="status">Ready</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const statusEl = document.getElementById('status');
+
+  let countdown = 0;
+  let isRunning = false;
+
+  function updateDisplay() {
+    if (countdown <= 0) {
+      statusEl.textContent = 'Countdown complete';
+      statusEl.className = 'status success';
+      return;
+    }
+    const mins = Math.floor(countdown / 60000);
+    const secs = Math.floor((countdown % 60000) / 1000);
+    const ms = countdown % 1000;
+    statusEl.textContent = `Time remaining: ${mins}:${secs.toString().padStart(2, '0')}:${ms.toString().padStart(3, '0')}`;
+    statusEl.className = 'status';
+  }
+
+  function startCountdown() {
+    if (isRunning) return;
+    isRunning = true;
+    startBtn.disabled = true;
+    startBtn.textContent = 'Running...';
+    updateDisplay();
+    const tick = setInterval(() => {
+      countdown--;
+      if (countdown <= 0) {
+        clearInterval(tick);
+        isRunning = false;
+        startBtn.disabled = false;
+        startBtn.textContent = 'Start Countdown';
+        statusEl.textContent = 'Countdown complete';
+        statusEl.className = 'status success';
+      }
+    }, 1000);
+  }
+
+  function resetCountdown() {
+    if (isRunning) {
+      clearInterval();
+      isRunning = false;
+    }
+    countdown = 0;
+    updateDisplay();
+    statusEl.textContent = 'Ready';
+    statusEl.className = 'status';
+  }
+
+  startBtn.addEventListener('click', startCountdown);
+  resetBtn.addEventListener('click', resetCountdown);
+
+  copyBtn.addEventListener('click', () => {
+    const lineup = Array.from(document.querySelectorAll('.card')).map(card => card.querySelector('.name').textContent).join(', ');
+    try {
+      navigator.clipboard.writeText(lineup).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy Lineup', 2000);
+      }).catch(() => {
+        copyBtn.textContent = 'Copy failed';
+      });
+    } catch (e) {
+      copyBtn.textContent = 'Copy failed';
+    }
+  });
+});
+</script>
+</body>
+</html>

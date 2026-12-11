@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poll Label</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .hero-visual { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .hero-visual svg { width: 120px; height: 120px; }
+  .hero-visual text { font-size: 1.1rem; font-weight: 600; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+  .btn-primary { background: #4CAF50; color: #fff; }
+  .btn-primary:hover { background: #45a049; }
+  .btn-secondary { background: #f0f0f0; color: #333; border: 1px solid #ccc; }
+  .btn-secondary:hover { background: #e0e0e0; }
+  .result { background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 1.5rem; }
+  .result h2 { font-size: 1.2rem; margin-bottom: 1rem; }
+  .result p { font-size: 0.95rem; color: #555; }
+  .chart-container { background: #fff; border-radius: 12px; padding: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 1rem; }
+  .chart-container svg { width: 100%; max-width: 100%; }
+  .copy-msg { font-size: 0.85rem; color: #666; margin-top: 0.5rem; }
+  .empty-state { text-align: center; padding: 2rem; color: #999; }
+  .empty-state svg { width: 60px; height: 60px; margin: 1rem auto; }
+  @media (max-width: 600px) { .hero-visual { width: 100%; } .actions { flex-direction: column; align-items: center; } }
+  @media (prefers-reduced-motion: reduce) { .hero-visual svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Poll Label</h1>
+  <p>Excel Poll Label Generator</p>
+</header>
+
+<div class="hero">
+  <div class="hero-visual">
+    <svg viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#4CAF50" stroke-width="3"/>
+      <circle cx="60" cy="60" r="40" fill="none" stroke="#4CAF50" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="60" y="108" text-anchor="middle" font-size="14" font-weight="bold" fill="#4CAF50">Poll</text>
+      <text x="60" y="112" text-anchor="middle" font-size="10" fill="#666">Label</text>
+    </svg>
+    <div class="hero-visual text">Poll Options</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="generateBtn">Generate Label</button>
+  <button class="btn btn-secondary" id="copyBtn">Copy Label</button>
+</div>
+
+<div class="result" id="result">
+  <h2 id="resultTitle">No label generated yet.</h2>
+  <p id="resultText">Click "Generate Label" to create a poll label.</p>
+  <div class="copy-msg" id="copyMsg">Label not copied.</div>
+</div>
+
+<div class="chart-container" id="chartContainer">
+  <svg id="chartSvg" viewBox="0 0 400 200"></svg>
+</div>
+
+<script>document.addEventListener('DOMContentLoaded', () => {
+  const generateBtn = document.getElementById('generateBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const result = document.getElementById('result');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultText = document.getElementById('resultText');
+  const copyMsg = document.getElementById('copyMsg');
+  const chartContainer = document.getElementById('chartContainer');
+  const chartSvg = document.getElementById('chartSvg');
+
+  const options = ['Positive', 'Negative', 'Neutral'];
+
+  function generateLabel() {
+    resultTitle.textContent = 'Generated Label';
+    resultText.textContent = 'Your poll label has been created.';
+    copyMsg.textContent = 'Label copied to clipboard.';
+    copyBtn.disabled = true;
+    copyBtn.style.background = '#4CAF50';
+    copyBtn.style.color = '#fff';
+    copyBtn.title = 'Copy';
+
+    const label = 'Poll Label: ' + options.join(', ');
+    navigator.clipboard.writeText(label).then(() => {
+      copyBtn.disabled = false;
+      copyBtn.style.background = '#4CAF50';
+      copyBtn.style.color = '#fff';
+      copyBtn.title = 'Copy';
+    }).catch(() => {
+      copyBtn.disabled = false;
+      copyBtn.style.background = '#f0f0f0';
+      copyBtn.style.color = '#333';
+      copyBtn.title = 'Copy';
+    });
+
+    chartContainer.innerHTML = '';
+    chartSvg.innerHTML = '';
+    const width = 400;
+    const height = 200;
+    const barWidth = 80;
+    const maxVal = 100;
+    const barHeight = 20;
+    const gap = 10;
+    const totalBars = options.length;
+    const totalWidth = width - gap * (totalBars - 1);
+    const barWidthPer = totalWidth / totalBars;
+
+    options.forEach((label, i) => {
+      const value = 30 + i * 20;
+      const x = gap + i * (barWidthPer + gap);
+      const y = height - 30 - value * (barHeight / maxVal);
+      const h = value * (barHeight / maxVal);
+      const b = document.createElementNS('svg', 'rect');
+      b.setAttribute('x', x);
+      b.setAttribute('y', y);
+      b.setAttribute('width', barWidthPer);
+      b.setAttribute('height', h);
+      b.setAttribute('fill', '#4CAF50');
+      chartSvg.appendChild(b);
+    });
+  }
+
+  generateBtn.addEventListener('click', generateLabel);
+  copyBtn.addEventListener('click', generateLabel);
+});</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding Carousel</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .carousel { display: flex; gap: 1rem; padding: 1rem; }
+  .slide { flex: 1; background: #fff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .slide.active { border: 2px solid #4caf50; }
+  .slide img { max-width: 100%; height: auto; }
+  .dismiss { float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666; }
+  .dismiss:hover { color: #333; }
+  .hero { background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); color: #fff; text-align: center; padding: 2rem; }
+  .hero img { max-width: 100%; height: auto; }
+  .actions { display: flex; gap: 1rem; justify-content: center; padding: 1rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #4caf50; color: #fff; }
+  .btn-secondary { background: #757575; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .copy-btn { background: #2196f3; color: #fff; }
+  @media (max-width: 600px) { .carousel { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .slide { animation: slideUp 0.5s ease-out; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Onboarding Carousel</h1>
+</header>
+<main class="carousel">
+  <div class="slide active">
+    <h2>Feature 1</h2>
+    <p>Better productivity with simple tools.</p>
+    <button class="dismiss" aria-label="Dismiss">×</button>
+  </div>
+  <div class="slide">
+    <h2>Feature 2</h2>
+    <p>Simpler workflow with intuitive design.</p>
+    <button class="dismiss" aria-label="Dismiss">×</button>
+  </div>
+  <div class="slide">
+    <h2>Feature 3</h2>
+    <p>Cleaner interface for better focus.</p>
+    <button class="dismiss" aria-label="Dismiss">×</button>
+  </div>
+</main>
+<section class="hero">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='600' height='400' fill='%236a11cb'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-size='24'%3EHero%3C/text%3E%3C/svg%3E" alt="Hero">
+</section>
+<section class="actions">
+  <button class="btn btn-primary" id="goNext">Next</button>
+  <button class="btn btn-secondary" id="goBack">Back</button>
+  <button class="btn copy-btn" id="copyText">Copy Text</button>
+</section>
+<script>document.addEventListener('DOMContentLoaded', () => {
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  const total = slides.length;
+
+  function goNext() {
+    if (current < total - 1) {
+      current++;
+      slides[current].classList.add('active');
+      slides[current - 1].classList.remove('active');
+    }
+  }
+  function goBack() {
+    if (current > 0) {
+      current--;
+      slides[current].classList.add('active');
+      slides[current + 1].classList.remove('active');
+    }
+  }
+  document.getElementById('goNext').addEventListener('click', goNext);
+  document.getElementById('goBack').addEventListener('click', goBack);
+
+  const heroText = document.querySelector('.hero img');
+  const copyBtn = document.getElementById('copyText');
+  if (heroText) {
+    copyBtn.addEventListener('click', () => {
+      const text = heroText.getAttribute('alt');
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy Text', 2000);
+      });
+    });
+  }
+
+  const dismissButtons = document.querySelectorAll('.slide .dismiss');
+  dismissButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const slide = btn.closest('.slide');
+      if (slide) {
+        slide.classList.add('dismissed');
+      }
+    });
+  });
+});</script>
+</body>
+</html>

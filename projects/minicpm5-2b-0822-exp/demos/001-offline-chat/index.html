@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Chat</title>
+<style>
+  :root { --indigo: #4f46e5; --indigo-dark: #4338ca; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b; --line: #e2e8f0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--indigo); color: #fff; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+  header h1 { font-size: 1.25rem; }
+  header .status { background: rgba(255,255,255,0.2); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; }
+  main { max-width: 480px; margin: 2rem auto; padding: 0 1rem; }
+  .chat { background: var(--card); border-radius: 12px; padding: 1.5rem; }
+  .chat-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .chat-header h2 { font-size: 1.1rem; }
+  .input-area { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  .input-area textarea { flex: 1; padding: 0.75rem; border: 2px solid var(--line); border-radius: 8px; font-size: 0.95rem; resize: vertical; min-height: 60px; }
+  .input-area textarea:focus { outline: 2px solid var(--indigo); }
+  .input-area button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; background: var(--indigo); color: #fff; font-size: 1rem; cursor: pointer; min-height: 44px; }
+  .input-area button:hover { background: var(--indigo-dark); }
+  .messages { max-height: 300px; overflow-y: auto; }
+  .message { background: var(--card); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; font-size: 0.95rem; }
+  .message.user { align-self: flex-end; border-left: 3px solid var(--indigo); }
+  .message.assistant { align-self: flex-start; border-left: 3px solid var(--indigo-dark); }
+  .message .meta { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .dot.indigo { background: var(--indigo); }
+  .dot.indigo-dark { background: var(--indigo-dark); }
+  .dot.blue { background: #3b82f6; }
+  .dot.green { background: #22c55e; }
+  .save-btn { margin-top: 1rem; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; min-height: 44px; }
+  .save-btn:hover { background: var(--line); }
+  .empty { text-align: center; color: var(--muted); font-style: italic; }
+  @media (max-width: 480px) { main { margin: 1rem; padding: 0.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Offline Chat</h1>
+  <span class="status" id="status">Connected</span>
+</header>
+<main>
+  <div class="chat">
+    <div class="chat-header">
+      <h2>Messages</h2>
+      <span class="dot indigo"></span>
+      <span class="dot indigo-dark"></span>
+      <span class="dot blue"></span>
+      <span class="dot green"></span>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <textarea id="input" placeholder="Type a message..."></textarea>
+      <button id="send">Send</button>
+      <button class="save-btn" id="save">Save</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  const messagesEl = document.getElementById('messages');
+  const inputEl = document.getElementById('input');
+  const sendBtn = document.getElementById('send');
+  const saveBtn = document.getElementById('save');
+  const statusEl = document.getElementById('status');
+
+  const messages = [];
+  const MAX = 50;
+
+  function addMessage(text, user) {
+    const el = document.createElement('div');
+    el.className = 'message ' + (user ? 'user' : 'assistant');
+    const dotClass = user ? 'indigo' : 'indigo-dark';
+    const dot = document.createElement('span');
+    dot.className = 'dot ' + dotClass;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = 'Assistant';
+    el.appendChild(dot);
+    el.appendChild(document.createTextNode(text));
+    el.appendChild(meta);
+    messagesEl.appendChild(el);
+    messages.push(el);
+    if (messages.length > MAX) messages.shift();
+  }
+
+  function clearMessages() {
+    messagesEl.innerHTML = '';
+    messages = [];
+  }
+
+  function saveMessages() {
+    try {
+      localStorage.setItem('offline_chat', JSON.stringify(messages));
+      statusEl.textContent = 'Saved';
+      statusEl.style.background = 'rgba(34,197,94,0.2)';
+      setTimeout(() => statusEl.textContent = 'Connected', 2000);
+    } catch {}
+  }
+
+  function startStreaming() {
+    const interval = setInterval(() => {
+      const random = Math.random();
+      if (random < 0.3) addMessage('This is a simulated streaming message.', 'assistant');
+      else if (random < 0.6) addMessage('Another streaming thought.', 'assistant');
+      else if (random < 0.8) addMessage('Final streaming line.', 'assistant');
+      else if (random < 0.95) addMessage('Streaming complete.', 'assistant');
+    }, 800);
+  }
+
+  function stopStreaming() {
+    clearInterval(startStreaming);
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    inputEl.value = '';
+    addMessage(text, 'user');
+    startStreaming();
+  });
+
+  saveBtn.addEventListener('click', saveMessages);
+
+  statusEl.textContent = 'Connected';
+  startStreaming();
+</script>
+</body>
+</html>

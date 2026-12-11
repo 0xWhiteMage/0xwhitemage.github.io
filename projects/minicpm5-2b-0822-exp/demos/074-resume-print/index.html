@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { background: #1a1a2e; color: #fff; padding: 1.5rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; min-height: 200px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; margin-bottom: 2rem; }
+  .hero-text { text-align: center; max-width: 600px; }
+  .hero-text h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .hero-text p { font-size: 0.9rem; opacity: 0.9; }
+  .container { max-width: 800px; margin: 0 auto; padding: 1rem; }
+  .form-group { margin-bottom: 1rem; }
+  label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+  input, textarea, select { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  .btn-group { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #2575fc; color: #fff; }
+  .btn-secondary { background: #6a11cb; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .preview { margin-top: 2rem; background: #fff; padding: 1.5rem; border-radius: 8px; }
+  .preview h3 { margin-bottom: 1rem; }
+  .preview pre { background: #f0f0f0; padding: 1rem; border-radius: 6px; overflow-x: auto; font-size: 0.9rem; }
+  .actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
+  .actions a { color: #2575fc; text-decoration: none; }
+  .actions a:hover { text-decoration: underline; }
+  .success { background: #d4edda; color: #155724; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
+  .error { background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 6px; margin-top: 1rem; }
+  .copy-btn { background: #6a11cb; color: #fff; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; }
+  .copy-btn:hover { background: #4a0e9e; }
+  @media (max-width: 600px) { .btn-group { flex-direction: column; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Resume Builder</h1>
+  <p>Quickly create a professional resume from a simple form.</p>
+</header>
+<div class="hero">
+  <div class="hero-text">
+    <h2>Build Your Resume</h2>
+    <p>Click to fill the template and preview your document.</p>
+  </div>
+</div>
+<div class="container">
+  <form id="resumeForm">
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" required>
+    </div>
+    <div class="form-group">
+      <label for="title">Job Title</label>
+      <input type="text" id="title" required>
+    </div>
+    <div class="form-group">
+      <label for="company">Company</label>
+      <input type="text" id="company" required>
+    </div>
+    <div class="form-group">
+      <label for="location">Location</label>
+      <input type="text" id="location" required>
+    </div>
+    <div class="form-group">
+      <label for="summary">Summary</label>
+      <textarea id="summary" rows="4" required></textarea>
+    </div>
+    <div class="form-group">
+      <label for="experience">Experience</label>
+      <textarea id="experience" rows="6" required></textarea>
+    </div>
+    <div class="form-group">
+      <label for="education">Education</label>
+      <textarea id="education" rows="4" required></textarea>
+    </div>
+    <div class="form-group">
+      <label for="skills">Skills</label>
+      <input type="text" id="skills" required>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-primary" id="previewBtn">Preview</button>
+      <button type="button" class="btn btn-secondary" id="printBtn">Print to PDF</button>
+      <button type="button" class="btn copy-btn" id="copyBtn">Copy Text</button>
+    </div>
+  </form>
+  <div class="preview" id="preview">
+    <h3>Resume Preview</h3>
+    <pre id="previewContent"></pre>
+  </div>
+  <div class="actions">
+    <a href="#" class="btn" id="shareBtn">Share</a>
+    <a href="#" class="btn" id="copyBtn">Copy</a>
+  </div>
+  <div class="success" id="successMsg"></div>
+  <div class="error" id="errorMsg"></div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('resumeForm');
+  const preview = document.getElementById('preview');
+  const previewContent = document.getElementById('previewContent');
+  const successMsg = document.getElementById('successMsg');
+  const errorMsg = document.getElementById('errorMsg');
+  const previewBtn = document.getElementById('previewBtn');
+  const printBtn = document.getElementById('printBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+  }
+
+  function showSuccess(msg) {
+    successMsg.textContent = msg;
+  }
+
+  function renderPreview() {
+    const name = document.getElementById('name').value;
+    const title = document.getElementById('title').value;
+    const company = document.getElementById('company').value;
+    const location = document.getElementById('location').value;
+    const summary = document.getElementById('summary').value;
+    const experience = document.getElementById('experience').value;
+    const education = document.getElementById('education').value;
+    const skills = document.getElementById('skills').value;
+
+    previewContent.innerHTML = `
+      <h3>Resume Preview</h3>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Title:</strong> ${title}</p>
+      <p><strong>Company:</strong> ${company}</p>
+      <p><strong>Location:</strong> ${location}</p>
+      <h4>Summary</h4>
+      <p>${summary}</p>
+      <h4>Experience</h4>
+      <p>${experience}</p>
+      <h4>Education</h4>
+      <p>${education}</p>
+      <h4>Skills</h4>
+      <p>${skills}</p>
+    `;
+  }
+
+  previewBtn.addEventListener('click', () => {
+    if (!form.checkValidity()) {
+      showError('Please fill all required fields.');
+      return;
+    }
+    renderPreview();
+    preview.classList.add('active');
+  });
+
+  printBtn.addEventListener('click', () => {
+    if (!form.checkValidity()) {
+      showError('Please fill all required fields.');
+      return;
+    }
+    alert('Mock print-to-PDF: Resume would be generated as PDF.');
+  });
+
+  copyBtn.addEventListener('click', () => {
+    const text = document.getElementById('summary').value + '\n' +
+                 document.getElementById('experience').value + '\n' +
+                 document.getElementById('education').value + '\n' +
+                 document.getElementById('skills').value;
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy Text', 2000);
+    }).catch(() => {
+      alert('Copy failed. Please select all and copy manually.');
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    alert('Mock share: Resume would be shared via email.');
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      showError('Please fill all required fields.');
+      return;
+    }
+    renderPreview();
+    preview.classList.add('active');
+    showSuccess('Resume preview generated successfully.');
+  });
+});
+</script>
+</body>
+</html>

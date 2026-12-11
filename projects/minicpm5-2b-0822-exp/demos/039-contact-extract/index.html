@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Extract</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { padding: 2rem; text-align: center; background: white; border-radius: 12px; margin-bottom: 2rem; }
+  .hero h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+  .hero p { font-size: 0.95rem; color: #555; }
+  .input-area { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+  textarea { flex: 1; min-width: 300px; padding: 1rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical; }
+  .btn-group { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; transition: opacity 0.2s; }
+  button:hover { opacity: 0.85; }
+  .btn-primary { background: #1a1a2e; color: white; }
+  .btn-secondary { background: #e9ecef; color: #333; }
+  .btn-success { background: #28a745; color: white; }
+  .btn-danger { background: #dc3545; color: white; }
+  .result { padding: 2rem; text-align: center; background: white; border-radius: 12px; margin-bottom: 2rem; }
+  .result h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border: 1px solid #ddd; padding: 0.5rem; text-align: left; }
+  th { background: #f1f3f5; }
+  .empty { color: #888; font-style: italic; }
+  .copy-btn { margin-top: 1.5rem; padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .copy-btn:hover { background: #e9ecef; }
+  @media (max-width: 600px) { .input-area { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .result { animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Contact Extract</h1>
+  <p>Paste text to extract names, emails, and phones</p>
+</header>
+
+<div class="hero">
+  <h2>Quick Contact Extraction</h2>
+  <p>Paste any text below and extract structured contact information.</p>
+</div>
+
+<div class="input-area">
+  <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+</div>
+
+<div class="btn-group">
+  <button class="btn-primary" id="extractBtn">Extract</button>
+  <button class="btn-secondary" id="clearBtn">Clear</button>
+</div>
+
+<div class="result" id="resultBox">
+  <h3>Contact Extract</h3>
+  <div id="resultContent" class="empty">No contacts found. Paste text to extract.</div>
+</div>
+
+<div class="copy-btn" id="copyBtn">Copy to clipboard</div>
+
+<script>document.addEventListener('DOMContentLoaded', function() {
+  const inputText = document.getElementById('inputText');
+  const extractBtn = document.getElementById('extractBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const resultBox = document.getElementById('resultBox');
+  const resultContent = document.getElementById('resultContent');
+  const copyBtn = document.getElementById('copyBtn');
+
+  function extractContacts(text) {
+    const lines = text.split('\n');
+    const contacts = [];
+    lines.forEach(line => {
+      const match = line.match(/([A-Za-z\s]+?)\s*[<>]?\s*([\w\.\-]+@[\w\.\-]+\.[\w\.\-]+)\s*[<>]?\s*(\+?[\d\s\-()]+)/i);
+      if (match) {
+        contacts.push({
+          name: match[1].trim(),
+          email: match[2].trim(),
+          phone: match[3].trim()
+        });
+      }
+    });
+    return contacts;
+  }
+
+  function renderTable(contacts) {
+    if (contacts.length === 0) {
+      resultContent.textContent = 'No contacts found. Paste text to extract.';
+      return;
+    }
+    const tableHTML = '<table><tr><th>Name</th><th>Email</th><th>Phone</th></tr>';
+    contacts.forEach(c => {
+      tableHTML += `<tr><td>${c.name}</td><td>${c.email}</td><td>${c.phone}</td></tr>`;
+    });
+    tableHTML += '</table>';
+    resultContent.innerHTML = tableHTML;
+  }
+
+  function clearInput() {
+    inputText.value = '';
+    resultContent.textContent = 'No contacts found. Paste text to extract.';
+  }
+
+  function copyToClipboard() {
+    const text = resultContent.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy to clipboard'; }, 2000);
+    }).catch(() => {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try { document.execCommand('copy'); } catch(e) {}
+      document.body.removeChild(textarea);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy to clipboard'; }, 2000);
+    });
+  }
+
+  extractBtn.addEventListener('click', function() {
+    const text = inputText.value;
+    const contacts = extractContacts(text);
+    renderTable(contacts);
+    resultBox.innerHTML = '';
+    resultBox.appendChild(resultContent);
+  });
+
+  clearBtn.addEventListener('click', clearInput);
+
+  copyBtn.addEventListener('click', copyToClipboard);
+});</script>
+</body>
+</html>

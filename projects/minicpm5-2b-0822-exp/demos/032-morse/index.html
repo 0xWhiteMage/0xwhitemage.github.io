@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morse Beeper</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #0f0f1a; color: #e0e0e0; min-height: 100vh; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; letter-spacing: 0.05em; }
+  header p { margin-top: 0.5rem; color: #888; font-size: 0.9rem; }
+  .hero { display: flex; gap: 1rem; align-items: center; padding: 1.5rem; background: #1a1a2e; border-radius: 12px; margin-bottom: 1.5rem; }
+  .hero svg { width: 48px; height: 48px; }
+  .hero textarea { flex: 1; padding: 0.75rem; border-radius: 8px; border: 2px solid #333; font-size: 1rem; resize: none; }
+  .hero textarea:focus { outline: none; border-color: #4a9eff; }
+  .hero .play-btn { background: #4a9eff; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .hero .play-btn:hover { background: #3a7bc8; }
+  .hero .copy-btn { background: #333; color: #e0e0e0; border: 1px solid #555; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .hero .copy-btn:hover { background: #444; }
+  .hero .code-block { background: #0d0d1a; border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 0.85rem; color: #aaa; }
+  .hero .code-block code { color: #4a9eff; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .actions button { min-width: 44px; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+  .actions button:hover { opacity: 0.9; }
+  .actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { text-align: center; margin-top: 1rem; font-size: 0.85rem; }
+  .status .msg { color: #4a9eff; }
+  .status .err { color: #ff6b6b; }
+  .status .ok { color: #4a9eff; }
+  .morse-dot { display: inline-block; width: 10px; height: 10px; background: #4a9eff; border-radius: 50%; vertical-align: middle; margin: 0 2px; }
+  .morse-dash { display: inline-block; width: 10px; height: 10px; background: #ff6b6b; border-radius: 50%; vertical-align: middle; margin: 0 2px; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Morse Beeper</h1>
+  <p>Text to Morse code + sound</p>
+</header>
+<main>
+  <div class="hero">
+    <svg class="hero svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="#4a9eff" stroke-width="2"/><path d="M24 6 L24 18 M24 30 L24 42" stroke="#4a9eff" stroke-width="2" stroke-linecap="round"/></svg>
+    <textarea id="input" placeholder="Type text here..."></textarea>
+    <button class="play-btn" id="playBtn">Play</button>
+    <button class="copy-btn" id="copyBtn">Copy</button>
+    <div class="code-block" id="codeBlock"></div>
+  </div>
+  <div class="actions">
+    <button id="clearBtn">Clear</button>
+    <button id="statusBtn">Status</button>
+  </div>
+  <div class="status" id="status">Ready</div>
+</main>
+
+<script>document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('input');
+  const playBtn = document.getElementById('playBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusBtn = document.getElementById('statusBtn');
+  const codeBlock = document.getElementById('codeBlock');
+  const statusEl = document.getElementById('status');
+
+  const morseMap = {
+    A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
+    K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.", R: ".-.", S: "...",
+    T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..",
+    space: " "
+  };
+
+  function textToMorse(text) {
+    return text.replace(/\s+/g, ' ').split(' ').map(w => w.toUpperCase().replace(/[^A-Z]/g, '')).map(w => morseMap[w] || ' ').join(' ');
+  }
+
+  function playMorse(morse) {
+    const audio = new Audio('data:audio/mpeg;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAA');
+    audio.play().catch(() => { statusEl.textContent = 'Sound unavailable'; });
+  }
+
+  function updateCodeBlock() {
+    const text = input.value;
+    const morse = textToMorse(text);
+    codeBlock.innerHTML = `<code>${morse}</code>`;
+  }
+
+  function copyText() {
+    const text = input.value;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      statusEl.textContent = 'Copied';
+      setTimeout(() => statusEl.textContent = 'Ready', 1500);
+    }).catch(() => {
+      statusEl.textContent = 'Copy failed';
+    });
+  }
+
+  function clearInput() {
+    input.value = '';
+    codeBlock.innerHTML = '';
+    statusEl.textContent = 'Ready';
+  }
+
+  playBtn.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const morse = textToMorse(text);
+    playMorse(morse);
+    updateCodeBlock();
+  });
+
+  copyBtn.addEventListener('click', copyText);
+  clearBtn.addEventListener('click', clearInput);
+  statusBtn.addEventListener('click', () => {
+    statusEl.textContent = 'Status: ' + (input.value ? 'Ready' : 'Empty');
+  });
+
+  input.addEventListener('input', updateCodeBlock);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); playBtn.click(); } });
+});</script>
+</body>
+</html>

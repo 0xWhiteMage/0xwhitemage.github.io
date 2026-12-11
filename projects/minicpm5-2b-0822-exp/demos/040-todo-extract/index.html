@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo Extract</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .container { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  .input-group { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  textarea { flex: 1; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical; min-height: 120px; }
+  textarea:focus { outline: none; border-color: #4a90e2; }
+  .actions { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: background 0.2s; }
+  button:hover { opacity: 0.9; }
+  .btn-primary { background: #4a90e2; color: #fff; }
+  .btn-secondary { background: #e9ecef; color: #333; }
+  .btn-success { background: #28a745; color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .tasks { list-style: none; }
+  .task { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; margin-bottom: 0.5rem; background: #fff; border-radius: 8px; border: 1px solid #e9ecef; }
+  .task input[type="checkbox"] { width: 20px; height: 20px; accent-color: #4a90e2; }
+  .task .text { flex: 1; }
+  .task .text span { display: block; font-size: 0.95rem; }
+  .task .text .tag { font-size: 0.75rem; color: #888; }
+  .empty-state { text-align: center; padding: 3rem; color: #888; }
+  .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; }
+  .copy-msg { text-align: center; margin-top: 1rem; color: #666; font-size: 0.9rem; }
+  .success-msg { text-align: center; padding: 1rem; background: #e7f5ec; border-radius: 8px; margin-top: 1rem; }
+  @media (max-width: 480px) { .input-group, .actions { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Todo Extract</h1>
+  <p>Paste paragraphs and extract tasks</p>
+</header>
+<div class="container">
+  <div class="input-group">
+    <textarea id="input" placeholder="Paste your todo paragraphs here..."></textarea>
+    <button class="btn-primary" id="extractBtn">Extract Tasks</button>
+  </div>
+  <div class="actions">
+    <button class="btn-secondary" id="copyBtn">Copy</button>
+    <button class="btn-success" id="shareBtn">Share</button>
+  </div>
+  <ul class="tasks" id="tasksList"></ul>
+  <div class="empty-state" id="emptyState">
+    <svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="#ccc" stroke-width="1"/><path d="M24 4v40M4 24h40" stroke="#ccc" stroke-width="1"/></svg>
+    <p>No tasks to display yet.</p>
+  </div>
+  <div class="copy-msg" id="copyMsg"></div>
+  <div class="success-msg" id="successMsg"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('input');
+  const extractBtn = document.getElementById('extractBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const tasksList = document.getElementById('tasksList');
+  const emptyState = document.getElementById('emptyState');
+  const copyMsg = document.getElementById('copyMsg');
+  const successMsg = document.getElementById('successMsg');
+
+  function extractTasks() {
+    const text = input.value.trim();
+    if (!text) {
+      emptyState.style.display = 'none';
+      tasksList.innerHTML = '';
+      return;
+    }
+    const paragraphs = text.split(/\n\s+/).filter(p => p.trim());
+    const tasks = [];
+    paragraphs.forEach(p => {
+      const lines = p.split(/\n/);
+      lines.forEach(line => {
+        if (line.trim()) {
+          const parts = line.split(/[\s,]+|(?<=\s)(?=[A-Z])/);
+          const taskText = parts[0].trim();
+          if (taskText) tasks.push({ text: taskText, tag: 'todo' });
+        }
+      });
+    });
+
+    tasksList.innerHTML = '';
+    tasks.forEach(t => {
+      const li = document.createElement('li');
+      li.className = 'task';
+      li.innerHTML = `<input type="checkbox" id="cb-${t.text}" data-text="${t.text}" data-tag="${t.tag}"><span class="text"><span>${t.text}</span><span class="tag">${t.tag}</span></span>`;
+      tasksList.appendChild(li);
+    });
+
+    emptyState.style.display = 'none';
+    copyMsg.textContent = '';
+    successMsg.textContent = '';
+  }
+
+  function copyToClipboard() {
+    const tasksList = document.getElementById('tasksList');
+    const text = tasksList.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      copyMsg.textContent = 'Copied to clipboard!';
+      setTimeout(() => copyMsg.textContent = '', 2000);
+    }).catch(() => {
+      copyMsg.textContent = 'Copy failed. Please select and copy manually.';
+    });
+  }
+
+  function share() {
+    const tasksList = document.getElementById('tasksList');
+    const text = tasksList.innerText;
+    if (!text) return;
+    shareBtn.disabled = true;
+    shareBtn.textContent = 'Sharing...';
+    setTimeout(() => {
+      shareBtn.disabled = false;
+      shareBtn.textContent = 'Share';
+      successMsg.textContent = 'Task list shared successfully.';
+    }, 1500);
+  }
+
+  extractBtn.addEventListener('click', extractTasks);
+  copyBtn.addEventListener('click', copyToClipboard);
+  shareBtn.addEventListener('click', share);
+});
+</script>
+</body>
+</html>

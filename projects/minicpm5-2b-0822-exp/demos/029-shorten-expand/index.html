@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shorten/Expand</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; border-bottom: 1px solid #ddd; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
+  .hero-visual { width: 100%; max-width: 400px; }
+  .hero-visual svg { width: 100%; height: auto; }
+  .hero-visual text { font-size: 1.2rem; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1.5rem 0; }
+  .control-group { display: flex; flex-direction: column; gap: 0.5rem; }
+  label { font-size: 0.85rem; color: #555; }
+  input[type="text"], textarea { width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+  textarea { min-height: 120px; resize: vertical; }
+  .slider { display: flex; gap: 0.5rem; align-items: center; }
+  .slider input[type="range"] { flex: 1; height: 8px; background: #ddd; border-radius: 4px; outline: none; }
+  .slider input[type="range"]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #333; cursor: pointer; }
+  .output { margin-top: 1rem; padding: 1rem; background: #fff; border-radius: 8px; border: 1px solid #ddd; min-height: 100px; }
+  .output-text { font-size: 1.1rem; white-space: pre-wrap; word-break: break-word; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; }
+  button { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+  button:hover { opacity: 0.9; }
+  button.copy { background: #4CAF50; color: #fff; }
+  button.copy:hover { background: #45a049; }
+  button.expand { background: #2196F3; color: #fff; }
+  button.expand:hover { background: #0b7dda; }
+  button.shorten { background: #f44336; color: #fff; }
+  button.shorten:hover { background: #d32f2f; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { font-size: 0.85rem; margin-top: 0.5rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  .footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #888; }
+  @media (max-width: 600px) { .controls { flex-direction: column; } }
+  @media (prefers-reduced-motion: reduce) { .hero-visual svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shorten/Expand</h1>
+  <p>Adjust text length with a slider and copy the result.</p>
+</header>
+
+<div class="hero">
+  <div class="hero-visual">
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="#4CAF50" stroke-width="3"/>
+      <path d="M50 15 Q50 35 65 50" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="4 4"/>
+      <text x="50" y="90" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">SLIDE</text>
+    </svg>
+    <div class="hero-visual text">Adjust Length</div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <label for="textInput">Text:</label>
+    <textarea id="textInput" placeholder="Enter your text here..."></textarea>
+  </div>
+  <div class="control-group">
+    <label for="lengthSlider">Length:</label>
+    <div class="slider">
+      <input type="range" id="lengthSlider" min="0.5" max="2" step="0.1" value="1">
+      <span id="lengthValue">1x</span>
+    </div>
+  </div>
+</div>
+
+<div class="output">
+  <div class="output-text" id="outputText"></div>
+</div>
+
+<div class="actions">
+  <button id="shortenBtn" class="shorten">Shorten</button>
+  <button id="expandBtn" class="expand">Expand</button>
+  <button id="copyBtn" class="copy" disabled>Copy</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<footer>
+  Shorten/Expand v1.0
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const textInput = document.getElementById('textInput');
+  const lengthSlider = document.getElementById('lengthSlider');
+  const lengthValue = document.getElementById('lengthValue');
+  const outputText = document.getElementById('outputText');
+  const shortenBtn = document.getElementById('shortenBtn');
+  const expandBtn = document.getElementById('expandBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const status = document.getElementById('status');
+
+  lengthValue.textContent = lengthSlider.value + 'x';
+
+  function shortenExpand(text, multiplier) {
+    const result = text.length * multiplier;
+    return result;
+  }
+
+  function setOutput(text) {
+    outputText.textContent = text;
+  }
+
+  function updateStatus(message, type) {
+    status.textContent = message;
+    status.className = 'status ' + type;
+  }
+
+  function handleShorten() {
+    const text = textInput.value.trim();
+    const multiplier = parseFloat(lengthSlider.value);
+    if (isNaN(multiplier) || text.length === 0) {
+      updateStatus('Invalid input', 'error');
+      return;
+    }
+    const result = shortenExpand(text, multiplier);
+    setOutput(result);
+    updateStatus('Shortened to ' + result + ' chars', 'success');
+  }
+
+  function handleExpand() {
+    const text = textInput.value.trim();
+    const multiplier = parseFloat(lengthSlider.value);
+    if (isNaN(multiplier) || text.length === 0) {
+      updateStatus('Invalid input', 'error');
+      return;
+    }
+    const result = shortenExpand(text, multiplier);
+    setOutput(result);
+    updateStatus('Expanded to ' + result + ' chars', 'success');
+  }
+
+  function handleCopy() {
+    if (outputText.textContent.trim() === '') {
+      updateStatus('No text to copy', 'error');
+      return;
+    }
+    try {
+      navigator.clipboard.writeText(outputText.textContent);
+      updateStatus('Copied to clipboard', 'success');
+    } catch (e) {
+      updateStatus('Copy failed: ' + e.message, 'error');
+    }
+  }
+
+  shortenBtn.addEventListener('click', handleShorten);
+  expandBtn.addEventListener('click', handleExpand);
+  copyBtn.addEventListener('click', handleCopy);
+
+  lengthSlider.addEventListener('input', () => {
+    lengthValue.textContent = lengthSlider.value + 'x';
+  });
+});
+</script>
+</body>
+</html>

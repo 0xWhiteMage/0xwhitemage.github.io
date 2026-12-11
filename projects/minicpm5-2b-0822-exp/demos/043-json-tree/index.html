@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>JSON Tree Viewer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  .hero { display: flex; gap: 1rem; align-items: center; margin: 1rem 0; }
+  .hero svg { width: 48px; height: 48px; }
+  .search-box { flex: 1; display: flex; gap: 0.5rem; }
+  .search-box input { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; }
+  .search-box button { padding: 0.5rem 1rem; border: none; border-radius: 4px; background: #007bff; color: #fff; cursor: pointer; }
+  .search-box button:hover { background: #0056b3; }
+  .tree-container { max-width: 360px; margin: 1rem auto; }
+  .tree-container h2 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .tree { font-family: monospace; font-size: 0.85rem; }
+  .tree .node { padding: 0.25rem 0.5rem; border-left: 3px solid #007bff; }
+  .tree .node:hover { background: #e8f4ff; }
+  .tree .leaf { padding: 0.25rem 0.5rem; border-left: 3px solid #007bff; }
+  .tree .leaf:hover { background: #e8f4ff; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .actions button { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  .actions button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .actions button:hover:not(:disabled) { background: #007bff; color: #fff; }
+  .actions button:active { background: #0056b3; }
+  .status { margin-top: 1rem; font-size: 0.85rem; }
+  .status.success { color: #28a745; }
+  .status.error { color: #dc3545; }
+  .copy-result { margin-top: 1rem; padding: 1rem; background: #e8f4ff; border-radius: 4px; font-family: monospace; font-size: 0.85rem; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>JSON Tree Viewer</h1>
+</header>
+<div class="hero">
+  <svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="#007bff" stroke-width="2"/><path d="M24 8 L24 36 M8 24 L36 24" stroke="#007bff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="search-box">
+    <input id="searchInput" type="text" placeholder="Search JSON...">
+    <button id="btnSearch">Search</button>
+  </div>
+</div>
+
+<div class="tree-container">
+  <h2>Paste JSON here</h2>
+  <textarea id="jsonInput" rows="4" placeholder='{"name":"Ada","items":[1,2],"total":3}'></textarea>
+  <div class="actions">
+    <button id="btnLoad">Load JSON</button>
+    <button id="btnCopy">Copy</button>
+    <button id="btnClear">Clear</button>
+  </div>
+</div>
+
+<div class="tree-container" id="treeContainer">
+  <h2>Tree View</h2>
+  <div class="tree" id="tree"></div>
+</div>
+
+<div class="copy-result" id="copyResult"></div>
+<div class="status" id="status"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const jsonInput = document.getElementById('jsonInput');
+  const treeContainer = document.getElementById('treeContainer');
+  const tree = document.getElementById('tree');
+  const btnLoad = document.getElementById('btnLoad');
+  const btnCopy = document.getElementById('btnCopy');
+  const btnClear = document.getElementById('btnClear');
+  const btnSearch = document.getElementById('btnSearch');
+  const searchInput = document.getElementById('searchInput');
+  const copyResult = document.getElementById('copyResult');
+  const status = document.getElementById('status');
+
+  function renderTree(data, path = '') {
+    const html = '';
+    if (data === null || data === undefined) {
+      html = '<div class="node">Empty</div>';
+      return html;
+    }
+    if (Array.isArray(data)) {
+      data.forEach((item, i) => {
+        const childPath = `${path}[${i}]`;
+        if (item && typeof item === 'object') {
+          html += `<div class="node">${childPath}</div>`;
+          html += renderTree(item, childPath);
+        } else {
+          html += `<div class="leaf">${childPath}: ${String(item)}</div>`;
+        }
+      });
+    } else {
+      html += `<div class="node">${path}</div>`;
+    }
+    return html;
+  }
+
+  function loadJSON() {
+    const raw = jsonInput.value;
+    try {
+      const data = JSON.parse(raw);
+      tree.innerHTML = renderTree(data);
+      status.textContent = 'Loaded ' + (data ? Object.keys(data).length : 0) + ' items';
+      status.className = 'success';
+    } catch (e) {
+      tree.innerHTML = '<div class="node">Invalid JSON</div>';
+      status.textContent = 'Error: Invalid JSON';
+      status.className = 'error';
+    }
+  }
+
+  function copyJSON() {
+    const raw = jsonInput.value;
+    if (!raw) {
+      copyResult.textContent = 'No JSON to copy';
+      return;
+    }
+    navigator.clipboard.writeText(raw).then(() => {
+      copyResult.textContent = 'Copied to clipboard';
+    }).catch(() => {
+      copyResult.textContent = 'Copy failed';
+    });
+  }
+
+  function clearJSON() {
+    jsonInput.value = '';
+    tree.innerHTML = '';
+    status.textContent = 'Cleared';
+    status.className = 'success';
+  }
+
+  function searchJSON() {
+    const query = searchInput.value.toLowerCase();
+    const raw = jsonInput.value;
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      const results = [];
+      function find(obj, path) {
+        if (obj && typeof obj === 'object') {
+          if (query === '' || query in obj) results.push({ path, value: obj });
+          for (const [k, v] of Object.entries(obj)) find(v, `${path}.${k}`);
+        } else if (query === '' || String(obj).toLowerCase().includes(query)) {
+          results.push({ path, value: obj });
+        }
+      }
+      find(data, '');
+      if (results.length === 0) {
+        tree.innerHTML = '<div class="node">No matches</div>';
+        status.textContent = 'No matches';
+        status.className = 'success';
+      } else {
+        tree.innerHTML = results.map(r => `<div class="node">${r.path}: ${r.value}</div>`).join('');
+        status.textContent = `Found ${results.length} match(es)`;
+        status.className = 'success';
+      }
+    } catch (e) {
+      tree.innerHTML = '<div class="node">Invalid JSON</div>';
+      status.textContent = 'Error: Invalid JSON';
+      status.className = 'error';
+    }
+  }
+
+  btnLoad.addEventListener('click', loadJSON);
+  btnCopy.addEventListener('click', copyJSON);
+  btnClear.addEventListener('click', clearJSON);
+  btnSearch.addEventListener('click', searchJSON);
+
+  jsonInput.addEventListener('input', (e) => {
+    const raw = e.target.value;
+    if (raw.length > 200) {
+      jsonInput.value = raw.slice(0, 200);
+    }
+  });
+
+  searchInput.addEventListener('input', searchJSON);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KaiOS Reader</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.875rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; min-height: 200px; }
+  .hero svg { width: 120px; height: 120px; }
+  .hero p { margin-top: 1rem; font-size: 1rem; }
+  .readers { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 640px; margin: 1rem auto; }
+  .reader { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .reader h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .reader p { font-size: 0.9rem; line-height: 1.4; }
+  .actions { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; }
+  .btn { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; background: #1a1a2e; color: #fff; }
+  .btn-primary { background: #4CAF50; }
+  .btn-secondary { background: #555; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .status { margin-top: 1rem; font-size: 0.9rem; }
+  .status .label { font-weight: bold; }
+  .status .success { color: #4CAF50; }
+  .status .error { color: #f44336; }
+  @media (max-width: 480px) { .readers { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>KaiOS Reader</h1>
+  <p>240px text-only reader for mobile</p>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#4CAF50" stroke-width="3"/>
+    <path d="M50 15 L85 85" stroke="#4CAF50" stroke-width="3" fill="none"/>
+    <text x="50" y="48" text-anchor="middle" font-size="14" fill="#fff">READ</text>
+  </svg>
+  <p>Zoom to read any text on your phone.</p>
+</div>
+<div class="readers">
+  <div class="reader">
+    <h3>Text Reader</h3>
+    <p>240px text-only mode. Big buttons for easy interaction.</p>
+  </div>
+  <div class="reader">
+    <h3>Quick Actions</h3>
+    <p>Copy, share, and save text from your screen.</p>
+  </div>
+</div>
+<div class="actions">
+  <button class="btn btn-primary" id="copyBtn">Copy Text</button>
+  <button class="btn btn-secondary" id="shareBtn">Share</button>
+</div>
+<div class="status">
+  <span class="label">Status:</span> <span class="success">Ready</span>
+</div>
+<script>document.addEventListener('DOMContentLoaded', () => {
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const status = document.querySelector('.status span.success');
+  let isReady = true;
+
+  copyBtn.addEventListener('click', () => {
+    if (isReady) {
+      status.textContent = 'Status: Success';
+      status.classList.add('success');
+      status.classList.remove('error');
+      navigator.clipboard.writeText('KaiOS Reader - 240px text-only reader with big buttons');
+    }
+  });
+
+  shareBtn.addEventListener('click', () => {
+    if (isReady) {
+      status.textContent = 'Status: Success';
+      status.classList.add('success');
+      status.classList.remove('error');
+      navigator.clipboard.writeText('KaiOS Reader - 240px text-only reader with big buttons');
+    }
+  });
+
+  window.addEventListener('copy', (e) => {
+    if (e.clipboardData) {
+      status.textContent = 'Status: Success';
+      status.classList.add('success');
+    }
+  });
+});</script>
+</body>
+</html>

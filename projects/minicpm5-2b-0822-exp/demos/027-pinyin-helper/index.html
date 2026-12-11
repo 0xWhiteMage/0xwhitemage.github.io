@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>拼音助手</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem 2rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; align-items: center; justify-content: center; height: 200px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); margin: 1rem 0; border-radius: 12px; }
+  .hero-text { text-align: center; color: #fff; font-size: 1.2rem; }
+  .hero-text span { font-weight: bold; }
+  .container { max-width: 360px; margin: 0 auto; padding: 1rem; }
+  .input-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  input[type="text"] { flex: 1; padding: 0.75rem; border: 2px solid #ccc; border-radius: 8px; font-size: 1rem; }
+  input[type="text"]:focus { outline: 2px solid #6a11cb; }
+  .toggle-btn { padding: 0.75rem 1.5rem; background: #6a11cb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .toggle-btn:hover { background: #4a0d9a; }
+  .output-textarea { width: 100%; padding: 0.75rem; border: 2px solid #ccc; border-radius: 8px; font-size: 1rem; resize: vertical; }
+  .output-textarea:focus { outline: 2px solid #6a11cb; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  .btn-primary { background: #6a11cb; color: #fff; }
+  .btn-primary:hover { background: #4a0d9a; }
+  .btn-secondary { background: #333; color: #fff; }
+  .btn-secondary:hover { background: #444; }
+  .status { font-size: 0.85rem; margin-top: 0.5rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  .copy-hint { font-size: 0.8rem; color: #666; margin-top: 0.25rem; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>拼音助手</h1>
+  <p>输入英文短语，查看拼音</p>
+</header>
+<div class="hero">
+  <div class="hero-text"><span>🇨🇳</span> 拼音转换工具</div>
+</div>
+<main class="container">
+  <div class="input-group">
+    <input type="text" id="inputText" placeholder="输入英文短语..." value="Hello, how are you today?">
+    <button class="toggle-btn" id="toggleBtn">显示拼音</button>
+  </div>
+  <textarea class="output-textarea" id="outputText" placeholder="拼音结果将显示在这里..."></textarea>
+  <div class="actions">
+    <button class="btn btn-primary" id="copyBtn">复制</button>
+    <button class="btn btn-secondary" id="shareBtn">分享</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="copy-hint">点击复制按钮可复制结果</div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('inputText');
+  const toggleBtn = document.getElementById('toggleBtn');
+  const output = document.getElementById('outputText');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const status = document.getElementById('status');
+
+  function convertToPinyin(text) {
+    const words = text.trim().split(/\s+/);
+    return words.map(w => {
+      const match = w.match(/^[A-Za-z]+$/);
+      if (!match) return w;
+      return match[0].split('').map(c => 'p' + c.toLowerCase()).join('');
+    }).join(' ');
+  }
+
+  function showPinyin() {
+    const text = input.value.trim();
+    if (!text) {
+      output.textContent = '';
+      status.textContent = '请输入英文短语';
+      status.className = 'status error';
+      return;
+    }
+    const pinyin = convertToPinyin(text);
+    output.textContent = pinyin;
+    status.textContent = '拼音已显示';
+    status.className = 'status success';
+  }
+
+  function handleCopy() {
+    if (!output.textContent) {
+      status.textContent = '无内容';
+      status.className = 'status error';
+      return;
+    }
+    try {
+      navigator.clipboard.writeText(output.textContent).then(() => {
+        status.textContent = '已复制';
+        status.className = 'status success';
+        setTimeout(() => { status.textContent = ''; status.className = ''; }, 2000);
+      }).catch(() => {
+        status.textContent = '复制失败';
+        status.className = 'status error';
+      });
+    } catch (e) {
+      status.textContent = '复制失败';
+      status.className = 'status error';
+    }
+  }
+
+  function handleShare() {
+    const text = output.textContent.trim();
+    if (!text) {
+      status.textContent = '无内容';
+      status.className = 'status error';
+      return;
+    }
+    const url = encodeURIComponent(text);
+    const encoded = encodeURIComponent(url);
+    const shareUrl = `https://www.caiyunapp.com/share?url=${encoded}`;
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      status.textContent = '已分享';
+      status.className = 'status success';
+      setTimeout(() => { status.textContent = ''; status.className = ''; }, 2000);
+    }).catch(() => {
+      status.textContent = '分享失败';
+      status.className = 'status error';
+    });
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const show = !toggleBtn.textContent.includes('显示');
+    toggleBtn.textContent = show ? '隐藏拼音' : '显示拼音';
+    showPinyin();
+  });
+
+  copyBtn.addEventListener('click', handleCopy);
+  shareBtn.addEventListener('click', handleShare);
+});
+</script>
+</body>
+</html>

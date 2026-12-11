@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haiku Generator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #1a1a2e; color: #fff; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; opacity: 0.8; }
+  .hero { display: flex; justify-content: center; align-items: center; height: 200px; background: linear-gradient(135deg, #2a2a4a, #1a1a2e); border-radius: 12px; margin: 1rem 0; }
+  .hero svg { width: 100%; max-width: 400px; }
+  .container { max-width: 600px; margin: 0 auto; padding: 1rem; }
+  .prompt { width: 100%; padding: 1rem; border: 2px solid #ccc; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; }
+  .haiku { background: #fff; border: 2px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .syllable { font-size: 0.9rem; color: #666; margin-top: 0.5rem; }
+  .actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  button { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 6px; cursor: pointer; background: #1a1a2e; color: #fff; transition: background 0.2s; }
+  button:hover { background: #2a2a4a; }
+  button.copy { background: #4CAF50; }
+  button.copy:hover { background: #388E3C; }
+  button.clear { background: #f44336; }
+  button.clear:hover { background: #d32f2f; }
+  button.ok { background: #2196F3; }
+  button.ok:hover { background: #0b7dda; }
+  .status { font-size: 0.9rem; margin-top: 0.5rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Haiku Generator</h1>
+  <p>Excel haiku generator</p>
+</header>
+<div class="hero">
+  <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#4CAF50"/>
+        <stop offset="100%" style="stop-color:#1a1a2e"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="200" fill="url(#g)"/>
+    <circle cx="200" cy="100" r="80" fill="none" stroke="#4CAF50" stroke-width="2"/>
+    <text x="200" y="120" text-anchor="middle" fill="#fff" font-size="20" font-family="sans-serif">Haiku</text>
+  </svg>
+</div>
+<div class="container">
+  <input type="text" class="prompt" id="prompt" placeholder="Write a haiku...">
+  <div class="haiku" id="output" role="status" aria-live="polite"></div>
+  <div class="syllable" id="syllable" aria-live="polite"></div>
+  <div class="actions">
+    <button class="copy" id="copyBtn">Copy</button>
+    <button class="clear" id="clearBtn">Clear</button>
+    <button class="ok" id="okBtn">Done</button>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<script>const prompt = document.getElementById('prompt');
+const output = document.getElementById('output');
+const syllable = document.getElementById('syllable');
+const copyBtn = document.getElementById('copyBtn');
+const clearBtn = document.getElementById('clearBtn');
+const okBtn = document.getElementById('okBtn');
+const status = document.getElementById('status');
+
+function countSyllables(text) {
+  const words = text.toLowerCase().replace(/(?:[^\w']|')/g, ' ').split(/\s+/);
+  let count = 0;
+  for (const word of words) {
+    if (word.length === 0) continue;
+    count += 1;
+    const match = word.match(/(?:[^a-z]|\b)/g);
+    if (!match) continue;
+    for (const char of match) {
+      if (char === 'e' || char === 'E') continue;
+      if (char === 'a' || char === 'A') continue;
+      if (char === 'i' || char === 'I') continue;
+      if (char === 'o' || char === 'O') continue;
+      if (char === 'u' || char === 'U') continue;
+      count++;
+    }
+  }
+  return count;
+}
+
+function generateHaiku() {
+  const text = prompt.value.trim();
+  if (!text) {
+    output.textContent = 'Please enter a prompt.';
+    status.textContent = 'Error: Prompt is required.';
+    status.className = 'status error';
+    return;
+  }
+  const lines = text.split(' ').filter(Boolean);
+  const line1 = lines.slice(0, 5).join(' ');
+  const line2 = lines.slice(5, 10).join(' ');
+  const line3 = lines.slice(10).join(' ');
+  output.innerHTML = `<div>${line1}</div><div>${line2}</div><div>${line3}</div>`;
+  const count = countSyllables(text);
+  syllable.textContent = `Syllables: ${count}`;
+  status.textContent = 'Haiku generated successfully.';
+  status.className = 'status success';
+}
+
+function copyToClipboard() {
+  const text = output.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    copyBtn.textContent = 'Copied';
+    setTimeout(() => copyBtn.textContent = 'Copy', 2000);
+  }).catch(() => {
+    status.textContent = 'Copy failed. Use browser clipboard.';
+    status.className = 'status error';
+  });
+}
+
+function clearAll() {
+  prompt.value = '';
+  output.innerHTML = '';
+  syllable.textContent = '';
+  status.textContent = '';
+  status.className = '';
+  copyBtn.textContent = 'Copy';
+  okBtn.textContent = 'Done';
+}
+
+function okAction() {
+  clearAll();
+  status.textContent = 'Operation completed.';
+  status.className = 'status success';
+}
+
+prompt.addEventListener('input', generateHaiku);
+prompt.addEventListener('keypress', (e) => { if (e.key === 'Enter') generateHaiku(); });
+copyBtn.addEventListener('click', copyToClipboard);
+clearBtn.addEventListener('click', clearAll);
+okBtn.addEventListener('click', okAction);</script>
+</body>
+</html>

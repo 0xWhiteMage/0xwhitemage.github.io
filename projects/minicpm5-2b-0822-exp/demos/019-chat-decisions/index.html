@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Chat Decisions</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #333; }
+  header { background: #1a1a2e; color: #fff; padding: 1rem; text-align: center; }
+  header h1 { font-size: 1.5rem; }
+  main { padding: 1rem; max-width: 360px; margin: 0 auto; }
+  .input-group { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+  textarea { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 0.9rem; }
+  button { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  button:not(:last-child) { margin-right: 0.5rem; }
+  .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+  .actions button { flex: 1; }
+  .log { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem; min-height: 100px; }
+  .log .entry { padding: 0.25rem 0; border-bottom: 1px dashed #eee; }
+  .log .entry:last-child { border-bottom: none; }
+  .log .decision { font-weight: bold; }
+  .log .action { color: #555; }
+  .status { padding: 0.5rem; text-align: center; font-size: 0.85rem; }
+  .status.success { color: #2e7d32; }
+  .status.error { color: #c62828; }
+  .copy-msg { margin-top: 0.5rem; font-size: 0.8rem; color: #666; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Chat Decisions</h1>
+</header>
+<main>
+  <div class="input-group">
+    <textarea id="chatLog" placeholder="Paste your chat log here..."></textarea>
+    <button id="pasteBtn">Paste Chat Log</button>
+  </div>
+  <div class="actions">
+    <button id="highlightBtn">Highlight</button>
+    <button id="copyBtn">Copy Decisions</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="status" id="status">Ready</div>
+  <div class="copy-msg" id="copyMsg"></div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const chatLog = document.getElementById('chatLog');
+  const pasteBtn = document.getElementById('pasteBtn');
+  const highlightBtn = document.getElementById('highlightBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const log = document.getElementById('log');
+  const status = document.getElementById('status');
+  const copyMsg = document.getElementById('copyMsg');
+
+  function addEntry(text, isDecision = false) {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.textContent = text;
+    if (isDecision) div.classList.add('decision');
+    log.appendChild(div);
+  }
+
+  function highlight() {
+    const entries = log.querySelectorAll('.entry');
+    entries.forEach(entry => {
+      entry.style.backgroundColor = '#fff3cd';
+      entry.style.borderLeft = '4px solid #ffc107';
+    });
+    status.textContent = 'Highlighted';
+    status.classList.add('success');
+  }
+
+  function copyDecisions() {
+    const text = log.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      copyMsg.textContent = 'Copied to clipboard!';
+      copyMsg.style.color = '#2e7d32';
+    }).catch(() => {
+      copyMsg.textContent = 'Copy failed';
+      copyMsg.style.color = '#c62828';
+    });
+  }
+
+  pasteBtn.addEventListener('click', () => {
+    const text = chatLog.value;
+    if (!text.trim()) {
+      status.textContent = 'Empty log';
+      status.classList.add('error');
+      return;
+    }
+    addEntry(text, true);
+    addEntry('', false);
+    status.textContent = 'Log pasted';
+    status.classList.add('success');
+  });
+
+  highlightBtn.addEventListener('click', highlight);
+  copyBtn.addEventListener('click', copyDecisions);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bench Card</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8f9fa; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; margin: 1.5rem 0; }
+  .hero svg { width: 80px; height: 80px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .bench-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; max-width: 960px; margin: 0 auto; }
+  .bench-card { background: #fff; border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.2s; }
+  .bench-card:hover { transform: translateY(-2px); }
+  .bench-card .title { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .bench-card .evidence { font-size: 0.85rem; color: #666; margin-bottom: 1rem; }
+  .chart-container { background: #f0f0f0; border-radius: 4px; padding: 0.5rem; }
+  .chart-container svg { width: 100%; height: 120px; }
+  .actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
+  .btn { padding: 0.6rem 1.2rem; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; font-size: 0.9rem; }
+  .btn-primary { background: #4a90e2; color: #fff; }
+  .btn-primary:hover { background: #3a7bc1; }
+  .btn-secondary { background: #fff; color: #4a90e2; border: 1px solid #4a90e2; }
+  .btn-secondary:hover { background: #f0f7ff; }
+  .empty-state { text-align: center; padding: 2rem; color: #999; }
+  .empty-state svg { width: 48px; height: 48px; margin: 1rem auto; }
+  .success-state { text-align: center; padding: 2rem; color: #2e7d32; }
+  .success-state svg { width: 48px; height: 48px; margin: 1rem auto; }
+  @media (max-width: 600px) { .bench-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .bench-card { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bench Card</h1>
+  <p>Excel Benchmark Card</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.09-9.02c.36-.81.58-1.64.58-2.39s-.22-1.58-.58-2.39l2.09-2.09c.57-.57.84-.84 1.29-1.29l2.09 2.09c.57.57.84.84 1.29 1.29s.84-.84 1.29-1.29l2.09-2.09c.57-.57.84-.84 1.29-1.29m0 7.07c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4-1.79 4-4z"/>
+  </svg>
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm4.09-9.02c.36-.81.58-1.64.58-2.39s-.22-1.58-.58-2.39l2.09-2.09c.57-.57.84-.84 1.29-1.29l2.09 2.09c.57.57.84.84 1.29 1.29s.84-.84 1.29-1.29l2.09-2.09c.57-.57.84-.84 1.29-1.29m0 7.07c0 2.21-1.79 4-4 4s-4-1.79-4-4 1.79-4 4-4 4-1.79 4-4z"/>
+  </svg>
+</div>
+
+<div class="bench-grid">
+  <div class="bench-card">
+    <div class="title">Token Evidence</div>
+    <div class="evidence">Showcase token usage across 100 benchmarks.</div>
+    <div class="chart-container">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#4a90e2" stroke-width="2"/>
+        <circle cx="50" cy="50" r="30" fill="none" stroke="#4a90e2" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="50" cy="50" r="20" fill="none" stroke="#4a90e2" stroke-width="2" stroke-dasharray="6 6"/>
+      </svg>
+    </div>
+  </div>
+  <div class="bench-card">
+    <div class="title">Time Evidence</div>
+    <div class="evidence">Track execution time for 100 benchmarks.</div>
+    <div class="chart-container">
+      <svg viewBox="0 0 100 100">
+        <line x1="10" y1="10" x2="90" y2="90" stroke="#4a90e2" stroke-width="2"/>
+        <line x1="10" y1="90" x2="90" y2="10" stroke="#4a90e2" stroke-width="2"/>
+        <circle cx="50" cy="50" r="5" fill="#4a90e2"/>
+      </svg>
+    </div>
+  </div>
+  <div class="bench-card">
+    <div class="title">Benchmark Charts</div>
+    <div class="evidence">Visualize performance across all 100 cards.</div>
+    <div class="chart-container">
+      <svg viewBox="0 0 100 100">
+        <rect x="10" y="10" width="80" height="80" fill="none" stroke="#4a90e2" stroke-width="2"/>
+        <rect x="10" y="10" width="80" height="80" fill="none" stroke="#4a90e2" stroke-width="2" stroke-dasharray="5 5"/>
+        <rect x="10" y="10" width="80" height="80" fill="none" stroke="#4a90e2" stroke-width="2" stroke-dasharray="7 7"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-primary" id="copyBtn">Copy Data</button>
+  <button class="btn btn-secondary" id="shareBtn">Share</button>
+</div>
+
+<div class="empty-state">
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+    <path d="M2 17l10 5 10-5"/>
+  </svg>
+  <p>No data available. Load benchmarks to see results.</p>
+</div>
+
+<div class="success-state">
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+  </svg>
+  <p>Success! Data loaded and ready for analysis.</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const successState = document.querySelector('.success-state');
+  const emptyState = document.querySelector('.empty-state');
+
+  function simulateAction(btn, label) {
+    btn.textContent = label;
+    btn.style.background = '#3a7bc1';
+    setTimeout(() => {
+      btn.textContent = 'Copy Data';
+      btn.style.background = '#4a90e2';
+    }, 1500);
+  }
+
+  copyBtn.addEventListener('click', function() {
+    simulateAction(this, 'Loading...');
+  });
+
+  shareBtn.addEventListener('click', function() {
+    simulateAction(this, 'Loading...');
+  });
+
+  successState.addEventListener('click', function() {
+    successState.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><p>Success! Data loaded and ready for analysis.</p>';
+  });
+});
+</script>
+</body>
+</html>

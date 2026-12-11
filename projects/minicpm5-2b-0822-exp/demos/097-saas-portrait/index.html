@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS Portrait</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f5f7; color: #1a1a1a; line-height: 1.6; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  header h1 { font-size: 1.8rem; font-weight: 700; }
+  header p { font-size: 0.95rem; color: #555; margin-top: 0.4rem; }
+  .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; text-align: center; }
+  .hero h2 { font-size: 2.2rem; font-weight: 700; }
+  .hero p { font-size: 1rem; opacity: 0.9; max-width: 400px; margin: 0.5rem auto; }
+  .toggle-container { display: flex; justify-content: center; gap: 1rem; margin: 2rem 0; }
+  .toggle-btn { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 50px; cursor: pointer; transition: background 0.3s; }
+  .toggle-btn.active { background: #4f8cff; color: #fff; }
+  .toggle-btn:hover { filter: brightness(1.1); }
+  .pricing-card { background: #fff; border-radius: 12px; padding: 2rem; margin: 1rem 0; box-shadow: 0 2px 8px rgba(0,0,0,0.06); text-align: center; }
+  .pricing-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .pricing-card .price { font-size: 2rem; font-weight: 700; }
+  .pricing-card .plan { font-size: 0.9rem; color: #666; }
+  .pricing-card .badge { display: inline-block; background: #e8f4f8; color: #2c5f8a; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; margin-top: 0.5rem; }
+  .actions { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; }
+  .btn { padding: 0.75rem 1.5rem; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; transition: background 0.3s; }
+  .btn-primary { background: #4f8cff; color: #fff; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-secondary { background: #fff; color: #1a1a2e; border: 2px solid #4f8cff; }
+  .btn-secondary:hover { background: #e8f4f8; }
+  .empty-state { text-align: center; padding: 4rem; color: #888; }
+  .empty-state p { font-size: 1.2rem; }
+  .copy-msg { text-align: center; padding: 2rem; color: #555; }
+  .copy-msg p { font-size: 1rem; }
+  @media (max-width: 600px) { header h1 { font-size: 1.4rem; } .hero h2 { font-size: 1.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } .pricing-card { animation: none; } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .hero .icon { animation: float 2s ease-in-out infinite; }
+  .pricing-card { animation: fadeIn 0.6s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SaaS Portrait</h1>
+  <p>Excel-ready SaaS landing page with pricing toggle</p>
+</header>
+
+<section class="hero">
+  <svg class="icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="40" stroke="#4f8cff" stroke-width="3"/>
+    <path d="M50 30 L70 70 L50 90 L30 70 Z" fill="#4f8cff"/>
+    <circle cx="50" cy="50" r="12" fill="#fff" stroke="#4f8cff" stroke-width="2"/>
+  </svg>
+  <h2>SaaS Portrait</h2>
+  <p>A compact, working SaaS landing page with a pricing toggle and clear empty/success states.</p>
+</section>
+
+<section class="toggle-container">
+  <button class="toggle-btn active" id="toggleBtn">Switch Pricing</button>
+</section>
+
+<section id="pricingSection">
+  <div class="pricing-card">
+    <h3>Starter</h3>
+    <div class="price">$9/mo</div>
+    <div class="plan">Up to 5 users</div>
+    <div class="badge">Free trial</div>
+  </div>
+  <div class="pricing-card">
+    <h3>Pro</h3>
+    <div class="price">$29/mo</div>
+    <div class="plan">Unlimited users</div>
+    <div class="badge">Team collaboration</div>
+  </div>
+  <div class="pricing-card">
+    <h3>Enterprise</h3>
+    <div class="price">$99/mo</div>
+    <div class="plan">Custom support</div>
+    <div class="badge">White-label</div>
+  </div>
+</section>
+
+<section class="actions">
+  <button class="btn btn-primary" id="copyBtn">Copy to Clipboard</button>
+  <button class="btn btn-secondary" id="shareBtn">Share Link</button>
+</section>
+
+<div class="empty-state" id="emptyState">
+  <p>Loading...</p>
+</div>
+
+<div class="copy-msg" id="copyMsg">
+  <p>Copy complete!</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toggleBtn = document.getElementById('toggleBtn');
+  const pricingSection = document.getElementById('pricingSection');
+  const emptyState = document.getElementById('emptyState');
+  const copyMsg = document.getElementById('copyMsg');
+  const copyBtn = document.getElementById('copyBtn');
+
+  toggleBtn.addEventListener('click', () => {
+    const active = toggleBtn.classList.contains('active');
+    toggleBtn.classList.toggle('active', !active);
+    pricingSection.style.display = active ? 'none' : '';
+    emptyState.style.display = active ? 'none' : '';
+    if (!active) {
+      copyMsg.textContent = 'Pricing view active.';
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('https://saas-portrait.example.com');
+      copyMsg.textContent = 'Copy complete!';
+      copyMsg.style.color = '#2c5f8a';
+    } catch (e) {
+      copyMsg.textContent = 'Use browser address bar to copy.';
+    }
+  });
+
+  copyMsg.addEventListener('click', () => {
+    copyMsg.textContent = 'Copy complete!';
+  });
+});
+</script>
+</body>
+</html>

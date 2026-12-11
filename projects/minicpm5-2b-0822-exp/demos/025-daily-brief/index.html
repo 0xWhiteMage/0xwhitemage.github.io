@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Brief</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; line-height: 1.5; }
+  header { text-align: center; padding: 2rem 1rem; background: #fff; border-bottom: 1px solid #e0e0e0; }
+  header h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  header p { font-size: 0.9rem; color: #666; }
+  .hero { display: flex; gap: 1rem; align-items: center; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .hero svg { width: 120px; height: 120px; }
+  .hero svg path { fill: none; stroke: #4a90e2; stroke-width: 3; }
+  .hero svg circle { fill: #4a90e2; }
+  .hero svg text { font-size: 1.2rem; fill: #333; }
+  .container { max-width: 640px; margin: 0 auto; padding: 1rem; }
+  .section { margin-bottom: 1.5rem; }
+  .section h2 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .note-input { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .note-input input, .note-input textarea { flex: 1; min-width: 200px; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.9rem; }
+  .note-input textarea { resize: vertical; }
+  .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background 0.2s; }
+  .btn-primary { background: #4a90e2; color: #fff; }
+  .btn-primary:hover { background: #3a7bc1; }
+  .btn-secondary { background: #fff; color: #4a90e2; border: 1px solid #4a90e2; }
+  .btn-secondary:hover { background: #f0f7ff; }
+  .result { background: #f0f7ff; border: 1px solid #b3e0ff; border-radius: 6px; padding: 1rem; margin-top: 1rem; }
+  .result h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .result ul { list-style: none; padding: 0; }
+  .result li { padding: 0.25rem 0; }
+  .copy-btn { margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .copy-btn:hover { background: #eee; }
+  .empty-state { text-align: center; padding: 2rem; color: #999; }
+  .empty-state svg { width: 48px; height: 48px; margin: 0 auto 0.5rem; }
+  .success-state { text-align: center; padding: 2rem; color: #2e7d32; }
+  .success-state svg { width: 48px; height: 48px; margin: 0 auto 0.5rem; }
+  .share-btn { margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.85rem; }
+  @media (max-width: 480px) { .note-input input, .note-input textarea { min-width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .hero svg { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Daily Brief</h1>
+  <p>Paste notes to generate a quick summary.</p>
+</header>
+
+<div class="hero">
+  <svg viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="55" fill="none" stroke="#4a90e2" stroke-width="3"/>
+    <circle cx="60" cy="60" r="40" fill="#4a90e2"/>
+    <text x="60" y="68" text-anchor="middle" font-size="14" fill="#333">Calendar</text>
+  </svg>
+  <svg viewBox="0 0 120 120">
+    <path d="M60 10 L90 40 L60 70 L30 40 Z" fill="none" stroke="#4a90e2" stroke-width="3"/>
+    <path d="M60 10 L90 40 L60 70 L30 40 Z" fill="#4a90e2"/>
+    <text x="60" y="68" text-anchor="middle" font-size="14" fill="#333">Calendar</text>
+  </svg>
+</div>
+
+<div class="container">
+  <div class="section">
+    <h2>Paste Notes</h2>
+    <div class="note-input">
+      <input type="text" placeholder="Note 1" class="note-input">
+      <input type="text" placeholder="Note 2" class="note-input">
+      <textarea placeholder="Note 3" class="note-input"></textarea>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Generate Brief</h2>
+    <button class="btn btn-primary" id="generateBtn">Generate Daily Brief</button>
+  </div>
+
+  <div class="section">
+    <h2>Result</h2>
+    <div class="result" id="resultBox">
+      <div class="empty-state">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#ccc" stroke-width="2"/><path d="M24 4 L44 20 L24 36 L4 20 Z" fill="#ccc"/></svg>
+        <p>No notes yet. Paste notes to generate a brief.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Actions</h2>
+    <button class="btn btn-secondary" id="copyBtn">Copy to Clipboard</button>
+    <button class="btn btn-secondary" id="shareBtn">Share Brief</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const generateBtn = document.getElementById('generateBtn');
+  const resultBox = document.getElementById('resultBox');
+  const copyBtn = document.getElementById('copyBtn');
+  const shareBtn = document.getElementById('shareBtn');
+
+  function generateBrief() {
+    const inputs = document.querySelectorAll('.note-input input, .note-input textarea');
+    const notes = Array.from(inputs).map(el => el.value.trim()).filter(v => v);
+
+    if (notes.length === 0) {
+      resultBox.innerHTML = '<div class="empty-state"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#ccc" stroke-width="2"/><path d="M24 4 L44 20 L24 36 L4 20 Z" fill="#ccc"/></svg><p>No notes yet. Paste notes to generate a brief.</p></div>';
+      return;
+    }
+
+    const summary = notes.map((note, i) => `• Note ${i + 1}: ${note}`).join('\n');
+    resultBox.innerHTML = `<div class="success-state"><svg viewBox="0 0 48 48"><path d="M24 4 L44 20 L24 36 L4 20 Z" fill="#2e7d32"/></svg><h3>Daily Brief</h3><p>${summary}</p></div>`;
+  }
+
+  generateBtn.addEventListener('click', generateBrief);
+
+  copyBtn.addEventListener('click', () => {
+    const text = resultBox.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => copyBtn.textContent = 'Copy to Clipboard', 2000);
+    }).catch(() => {
+      alert('Please enable clipboard access to copy.');
+    });
+  });
+
+  shareBtn.addEventListener('click', () => {
+    const text = resultBox.innerText;
+    window.open(`https://www.example.com/brief?text=${encodeURIComponent(text)}`, '_blank');
+  });
+});
+</script>
+</body>
+</html>
